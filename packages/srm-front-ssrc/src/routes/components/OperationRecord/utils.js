@@ -661,6 +661,46 @@ const getProcessOperationAction = (
       intl.get('ssrc.common.view.message.submitAction').d('提交了'),
       `【${intl.get(`ssrc.common.view.message.cux.twnf.preCheck`).d('定标')}】`,
     ],
+    CUX_PUBLISH: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.publish`).d('发布')}】`,
+    ],
+    CUX_OPEN: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.open`).d('开标')}】`,
+    ],
+    CUX_LOTTERY: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.startAction').d('发起了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.lottery`).d('抽签')}】`,
+    ],
+    CUX_BUDGET_SUBMIT: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.budgetSubmit`).d('超概算提交')}】`,
+    ],
+    CUX_ESIGN_SUBMIT: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.esignSubmit`).d('电签用印')}】`,
+    ],
+    CUX_BARGAIN_SUBMIT: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.bargainSubmit`).d('标后议价提交')}】`,
+    ],
+    CUX_APPROVED: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.approved`).d('审批通过')}】`,
+    ],
+    CUX_REJECTED: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.rejected`).d('审批拒绝')}】`,
+    ],
     /* end   ------ 通威农发-二开 --------------- */
     ...(cuxMap || {}),
   };
