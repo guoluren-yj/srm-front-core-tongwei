@@ -4,7 +4,7 @@
  */
 import React, { Component } from 'react';
 import { Modal, DataSet, Spin } from 'choerodon-ui/pro';
-import { Spin as ChoerodonSpin } from 'choerodon-ui';
+import { Spin as ChoerodonSpin, Icon } from 'choerodon-ui';
 import { Bind } from 'lodash-decorators';
 import { isEmpty } from 'lodash';
 import classnames from 'classnames';
@@ -18,6 +18,8 @@ import { getResponse } from 'utils/utils';
 import WithCustomizeC7N from 'srm-front-cuz/lib/c7nCustomize';
 import { openTab } from 'utils/menuTab';
 import AnchorSsrc from '@/routes/ssrc/InquiryHallNew/Update/AnchorSsrc';
+import DemandInfoTable from '@/routes/ssrc/InquiryHallNew/Update/DemandInfoTable';
+import NonGeneralVariables from '@/routes/ssrc/scux/components/NonGeneralVariables';
 import ApplicationScopeDetail from '@/routes/ssrc/components/ApplicationOrganization/Detail';
 import { fetchInquiryHeaderDetails, queryPrequalGroup } from '@/services/inquiryHallNewService';
 import { fetchExpertAllocationData, fetchTempelateDetailData } from '@/services/bidHallService';
@@ -68,6 +70,7 @@ class ReleasePrepareNewComponent extends Component {
       sectionFlag: false, // 是否是分标段
       prequalHeaderDsMap: {}, // 资格预审_头 标段维度分组/组别分组
       prequalScoreElementDsMap: {}, // 资格预审_要素细项 标段维度分组/组别分组
+      cuxNonGeneralVariablesExpand: false, // 通威二开 - 非通用变量区块默认折叠
     };
 
     this.RfxInfoDS = new DataSet(RfxInfoDS(rfx));
@@ -269,6 +272,14 @@ class ReleasePrepareNewComponent extends Component {
   @Bind()
   onRef(ref) {
     this.ItemLineTable = ref;
+  }
+
+  // 通威二开 - 折叠/展开非通用变量区块
+  @Bind()
+  toggleCuxNonGeneralVariables() {
+    this.setState({
+      cuxNonGeneralVariablesExpand: !this.state.cuxNonGeneralVariablesExpand,
+    });
   }
 
   @Bind()
@@ -1316,10 +1327,20 @@ class ReleasePrepareNewComponent extends Component {
       sslmLifeCycleNewUser,
       routerParam,
       fileTemplateManageFlag,
+      configSheet = {},
     } = this.props;
     const { omitName, sourceCategoryName = null, unitCodeSymbol } = rfx || {};
-    const { sectionFlag, prequalHeaderDsMap, prequalScoreElementDsMap } = this.state;
+    const {
+      sectionFlag,
+      prequalHeaderDsMap,
+      prequalScoreElementDsMap,
+      cuxNonGeneralVariablesExpand,
+    } = this.state;
     const header = this.RfxInfoDS.current ? this.RfxInfoDS.current.toData() : {};
+
+    // 通威二开 - 需求信息/非通用变量：位置与编辑页一致，来源为立项（PROJECT）时展示，明细页所有字段仅查看
+    const sourceProjectId = this.RfxInfoDS?.current?.get('sourceProjectId');
+    const sourceFrom = this.RfxInfoDS?.current?.get('sourceFrom');
 
     // 竞价大厅标识
     const newBiddingFlag = this.judgeNewBiddingFlag(header);
@@ -1550,6 +1571,20 @@ class ReleasePrepareNewComponent extends Component {
                     <ItemLineTablePrepare {...itemLineTableProps} />
                   </Content>
                 )}
+                {bidFlag && sourceProjectId ? (
+                  <Content className={maintainStyles['custom-page-content']}>
+                    <h3 id="demandInfo" className={maintainStyles['rfx-card-item-title']}>
+                      {intl.get('scux.bidPlanDetail.view.tab.bidPlanContent').d('需求信息')}
+                    </h3>
+                    <DemandInfoTable
+                      bidFlag={bidFlag}
+                      sourceProjectId={sourceProjectId}
+                      configSheet={configSheet}
+                      backSymbol="inquiryHallNewDetail"
+                      isPubPage={this.isPubPage()}
+                    />
+                  </Content>
+                ) : null}
                 <Content className={maintainStyles['custom-page-content']}>
                   <h3 id="supplierWithRequest" className={maintainStyles['rfx-card-item-title']}>
                     {intl
@@ -1572,6 +1607,35 @@ class ReleasePrepareNewComponent extends Component {
                   </h3>
                   <RfxDemandForm {...RfxDemandProps} />
                 </Content>
+                {bidFlag && rfxId && rfxId !== 'null' && sourceFrom === 'PROJECT' ? (
+                  <Content className={maintainStyles['custom-page-content']}>
+                    {/* 通威二开：明细页仅查看，默认折叠，与编辑页位置/样式保持一致 */}
+                    <h3
+                      id="cuxNonGeneralVariables"
+                      className={maintainStyles['rfx-card-item-title']}
+                      onClick={this.toggleCuxNonGeneralVariables}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      {intl
+                        .get('scux.ssrc.view.inquiryHall.twnf.nonGeneralVariables')
+                        .d('非通用变量维护')}
+                      <Icon
+                        type="expand_more"
+                        style={{
+                          marginLeft: 8,
+                          color: '#333',
+                          transition: 'transform 0.2s',
+                          transform: cuxNonGeneralVariablesExpand
+                            ? 'rotate(0deg)'
+                            : 'rotate(-90deg)',
+                        }}
+                      />
+                    </h3>
+                    <div style={{ display: cuxNonGeneralVariablesExpand ? 'block' : 'none' }}>
+                      <NonGeneralVariables rfxHeaderId={rfxId} />
+                    </div>
+                  </Content>
+                ) : null}
                 {remote ? (
                   remote.render(
                     'SSRC_INQUIRY_HALL_DETAIL_RENDER_PREPARE_ATTACHMENT_CARD',

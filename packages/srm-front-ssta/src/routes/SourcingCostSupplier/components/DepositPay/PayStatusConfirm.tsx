@@ -8,6 +8,7 @@ import { ResizeType } from 'choerodon-ui/pro/lib/text-area/enum';
 import intl from 'utils/intl';
 import notification from 'utils/notification';
 import { DETAIL_CARD_CLASSNAME } from 'utils/constants';
+import { getCurrentOrganizationId, getCurrentUser, getUserOrganizationId } from 'utils/utils';
 import withCustomize from 'srm-front-cuz/lib/c7nCustomize';
 
 import { payStatusConfirmDS } from './storeDS';
@@ -28,6 +29,11 @@ const PayStatusConfirm = withCustomize({
 
   const { modal, depositRecord, okCallback, customizeForm, remote } = props;
   const payStatusConfirmDs = useMemo<DataSet>(() => new DataSet(payStatusConfirmDS()), []);
+  // 通威二开：供应商方进入时缴纳金额不可编辑，采购方进入时保持可编辑
+  // 身份标签（users/self 返回的 labelCode）优先，用户组织与当前租户不同作为兜底
+  const isSupplier =
+    getCurrentUser()?.labelCode === 'SUPPLIER' ||
+    getCurrentOrganizationId() !== getUserOrganizationId();
 
   const handleSubmit = useCallback(async () => {
     const res = await payStatusConfirmDs.submit();
@@ -72,7 +78,8 @@ const PayStatusConfirm = withCustomize({
             dataSet={payStatusConfirmDs}
             labelLayout={LabelLayout.float}
           >
-            <NumberField name="paymentAmount" />
+            {/* 通威二开：供应商方进入时缴纳金额不可编辑，采购方进入可编辑 */}
+            <NumberField name="paymentAmount" disabled={isSupplier} />
           </Form>
         </Card>
       }

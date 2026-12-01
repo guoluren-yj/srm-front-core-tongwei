@@ -4076,6 +4076,7 @@ class Detail extends PureComponent {
       customizeForm,
       doubleUnitFlag,
       bidFlag: this.bidFlag,
+      configSheet: this.state.configSheet || {},
       ...CommonHeaderProps,
       tenderNoticeInfo,
       PrepareCollapseKeys,

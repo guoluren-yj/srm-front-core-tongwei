@@ -11,7 +11,16 @@ import { routerRedux } from 'dva/router';
 import DemandInfoDS from './DemandInfoDS';
 
 const DemandInfoTable = (props) => {
-  const { bidFlag, sourceProjectId, configSheet = {}, dispatch } = props;
+  const {
+    bidFlag,
+    sourceProjectId,
+    configSheet = {},
+    dispatch,
+    // 跳转采购申请明细后，点返回时回到哪个页面（维护页/明细页）
+    backSymbol = 'inquiryHallNewUpdate',
+    // 公开页面跳转需带 /pub 前缀
+    isPubPage = false,
+  } = props;
 
   const dataSet = useDataSet(() => DemandInfoDS({ sourceProjectId }), [sourceProjectId]);
 
@@ -27,15 +36,16 @@ const DemandInfoTable = (props) => {
     const prHeaderId = record.get('prHeaderId');
     const prSourcePlatform = record.get('prSourcePlatform');
     const isErp = prSourcePlatform && prSourcePlatform.toLowerCase() === 'erp';
-    // 记录标识，从采购申请明细返回时回到寻源维护页
-    window.ssrcDirectionToPurchasePlatformSymbol = 'inquiryHallNewUpdate';
+    // 记录标识，从采购申请明细返回时回到引用本表格的页面（维护页/明细页）
+    window.ssrcDirectionToPurchasePlatformSymbol = backSymbol;
+    const pubPrefix = isPubPage ? '/pub' : '';
     const pathUrl = sprmOldUiConfig
       ? isErp
-        ? `/sprm/purchase-requisition-inquiry/erp-detail/${prHeaderId}`
-        : `/sprm/purchase-requisition-inquiry/not-erp-detail/${prHeaderId}`
+        ? `${pubPrefix}/sprm/purchase-requisition-inquiry/erp-detail/${prHeaderId}`
+        : `${pubPrefix}/sprm/purchase-requisition-inquiry/not-erp-detail/${prHeaderId}`
       : isErp
-        ? `/sprm/purchase-platform/erp-detail/${prHeaderId}`
-        : `/sprm/purchase-platform/noerp-detail/${prHeaderId}`;
+        ? `${pubPrefix}/sprm/purchase-platform/erp-detail/${prHeaderId}`
+        : `${pubPrefix}/sprm/purchase-platform/noerp-detail/${prHeaderId}`;
 
     dispatch(
       routerRedux.push({
