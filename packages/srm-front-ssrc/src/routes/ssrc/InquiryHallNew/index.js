@@ -26,6 +26,8 @@ import {
   Tooltip,
 } from 'choerodon-ui/pro';
 import { Popover, Icon, Badge, Tag } from 'choerodon-ui';
+import { LabelLayout } from 'choerodon-ui/pro/lib/form/enum';
+import { FieldType } from 'choerodon-ui/dataset/data-set/enum';
 import { Bind, Throttle, Debounce } from 'lodash-decorators';
 import { isEmpty, isNil, isFunction, noop, throttle, isArray } from 'lodash';
 import querystring from 'querystring';
@@ -178,6 +180,8 @@ import CloseInquiry from './RFClose';
 import { closeRfDS } from './RFClose/indexDS';
 import PurchaseRequestContent from './Update/PurchaseRequestContent.js';
 import PurchaseRequestDS from './Update/PurchaseRequestDS.js';
+// 通威二开 - 新建战略采购单弹窗（复用申请转招标弹窗，独立查询条件个性化）
+import StrategicPurchaseRequestContent from './StrategicPurchaseRequestContent';
 import OfflineWholeModal from './OfflineWholeModal';
 import { replySupplierDS, scoreRfDS } from './RFIDS';
 import RoundQuotationModals from './components/RoundQuotation';
@@ -753,6 +757,7 @@ class InquiryHall extends React.Component {
       `ssrc.new-inquiry-hall.check-price.-rfxId.button.priceclarification`, // 价格澄清
       `${prefix}bidnotice`, // 中标通知/公告按钮
       `${prefix}twostageopenbid`, // 二阶段开标
+      `${prefix}createstrategicpurchase`, // 通威二开 - 新建战略采购单
     ];
     const permissionList = remote
       ? remote.process('SSRC_INQUIRY_HALL_NEW_LIST_PROCESS_PERMISSION_LIST', permissionButtonList)
@@ -1740,10 +1745,32 @@ class InquiryHall extends React.Component {
       return;
     }
 
+    // 通威二开 - 招标：定标按钮只对核价人展示
+    // cuxCheckPriceLov 为核价人集合，当前登录人 userId 必须在集合中，否则不显示
+    if (this.bidFlag) {
+      const checkPriceUsers = record.get('cuxCheckPriceLov') || [];
+      const currentUserId = String(getCurrentUserId());
+      // cuxCheckPriceLov 是 MobX ObservableArray，统一用 Array.from 转成普通数组再比对
+      const checkPriceUserIds = Array.from(checkPriceUsers).map((item) => String(item?.userId));
+      // eslint-disable-next-line no-console
+      console.log(
+        '[通威二开-调试] 核价人ID集合 vs 当前登录人ID',
+        JSON.stringify(checkPriceUserIds),
+        currentUserId
+      );
+      const isCheckPriceUser = checkPriceUserIds.includes(currentUserId);
+      if (!isCheckPriceUser) {
+        return;
+      }
+    }
+
     return (
       <div>
         <a onClick={() => this.onOperateBidModel(record.toData())}>
-          {intl.get(`ssrc.inquiryHall.view.message.button.operating`).d('操作')}
+          {/* 通威二开 - 招标已开标时按钮展示「定标」，询价保持「操作」 */}
+          {this.bidFlag
+            ? intl.get('ssrc.common.view.message.target').d('定标')
+            : intl.get(`ssrc.inquiryHall.view.message.button.operating`).d('操作')}
         </a>
       </div>
     );
@@ -4595,7 +4622,9 @@ class InquiryHall extends React.Component {
         'offlineWholeFlag',
       ]) || {};
 
-    if (sourceCategory === 'RFQ' || sourceCategory === 'RFA') {
+    // 通威二开：招标单的 sourceCategory 可能是 NEW_BID（如立项转寻源），
+    // 这类单据只有 rfxHeaderId，需要和 RFQ/RFA 一样走 rfxHeaderId 分支，否则点击单号无反应
+    if (['RFQ', 'RFA', 'NEW_BID'].includes(sourceCategory)) {
       if (offlineWholeFlag === 1) {
         this.offlineWholeUpdate(record.toData(), 'detail');
         return;
@@ -4735,6 +4764,188 @@ class InquiryHall extends React.Component {
     } catch (e) {
       throw e;
     }
+  }
+
+  /**
+   * 通威二开 - 新建战略采购单
+   * 复用大厅【申请转招标】的申请列表弹窗（/share/application-post）：
+   * 表格个性化与【申请转招标】共用 SSRC.BID_HALL.NEW_EDIT.PURCHASEREQUEST_TABLE
+   * 查询条件个性化单独使用 SSRC.BID_HALL.NEW_EDIT.SCUX.STRATEGIC_PURCHASE_ORDER.FILTER
+   */
+  @Bind()
+  openStrategicPurchaseDrawer() {
+    const { doubleUnitFlag } = this.state;
+    const purchaseRequestDs = new DataSet(
+      PurchaseRequestDS('BID', {
+        customizeUnitCode:
+          'SSRC.BID_HALL.NEW_EDIT.SCUX.STRATEGIC_PURCHASE_ORDER.FILTER,SSRC.BID_HALL.NEW_EDIT.PURCHASEREQUEST_TABLE',
+      })
+    );
+    purchaseRequestDs.setState('doubleUnitFlag', doubleUnitFlag);
+    purchaseRequestDs.clearCachedSelected();
+    purchaseRequestDs.unSelectAll();
+    purchaseRequestDs.loadData();
+    Modal.open({
+      destroyOnClose: true,
+      key: Modal.key(),
+      drawer: true,
+      title: intl
+        .get('ssrc.inquiryHall.view.message.title.createStrategicPurchase')
+        .d('新建战略采购单'),
+      children: (
+        <StrategicPurchaseRequestContent
+          sourceKey="BID"
+          PurchaseRequestDS={purchaseRequestDs}
+          doubleUnitFlag={doubleUnitFlag}
+          executionLinkFlag={1}
+        />
+      ),
+      style: { width: 1090 },
+      onOk: () => {
+        if (!purchaseRequestDs.selected.length) {
+          notification.warning({
+            message: intl.get('hzero.common.validation.atLeast').d('请至少选择一条数据'),
+          });
+          return false;
+        }
+        return this.validateStrategicPurchase(purchaseRequestDs);
+      },
+      onClose: () => {
+        purchaseRequestDs.clearCachedSelected();
+        purchaseRequestDs.unSelectAll();
+      },
+    });
+  }
+
+  // 通威二开 - 新建战略采购单：校验申请行（与大厅【申请转招标】一致）
+  @Bind()
+  async validateStrategicPurchase(purchaseRequestDs) {
+    const { organizationId } = this.props;
+    const selectedRows = purchaseRequestDs.selected.map((item) => item.toData());
+    const prLineIdList = selectedRows.map((item) => item.prLineId);
+    const res = getResponse(
+      await newBatchValidatePurchase({
+        organizationId,
+        prLineIdList,
+        sourceFrom: 'DEMAND_POOL',
+        sourceDocumentType: 'NEW_BID',
+        configCenterCode: 'SITE.SSRC.RFX_PURCHASE_MERGE_RULE',
+      })
+    );
+    if (!res) {
+      return false;
+    }
+    const afterValidate = async () => {
+      if (res.secondaryUomInconsistentFlag === 1) {
+        applyToNotification(res.secondaryUomInconsistentMes);
+      }
+      await this.openStrategicPurchaseTemplateModal(selectedRows);
+    };
+    // 校验接口直接通过
+    if (res === true || isEmpty(res)) {
+      return afterValidate();
+    }
+    // 校验结果弹框（WARNING 二次确认 / ERROR 提示）
+    validatorConfirmModal({
+      response: res,
+      validatorType: 'highestValidatorType',
+      validatorArrName: 'validateResults',
+      onOk: throttle(async () => {
+        if (res?.returnDetail?.secondaryUomInconsistentFlag === 1) {
+          applyToNotification(res?.returnDetail?.secondaryUomInconsistentMes);
+        }
+        await afterValidate();
+      }, 1200),
+    });
+    // 校验不通过（ERROR 或后端返回 returnDetail），阻断弹窗关闭
+    if (res?.returnDetail || (res.highestValidatorType && res.highestValidatorType !== 'WARNING')) {
+      return false;
+    }
+    // WARNING：等待确认框回调继续
+    return undefined;
+  }
+
+  // 通威二开 - 新建战略采购单：选择寻源模板
+  @Bind()
+  async openStrategicPurchaseTemplateModal(selectedRows) {
+    const formDs = new DataSet({
+      autoCreate: true,
+      fields: [
+        {
+          name: 'templateId',
+          label: intl.get('ssrc.inquiryHall.model.inquiryHall.sourcingTemplate').d('寻源模板'),
+          lovCode: 'SCUX_TWNF_SELF_BID_TEMPLATE',
+          type: FieldType.object,
+          required: true,
+          lovPara: {
+            sourceCategory: 'RFX',
+            secondarySourceCategory: 'NEW_BID',
+          },
+        },
+      ],
+    });
+    return Modal.open({
+      destroyOnClose: true,
+      key: Modal.key(),
+      title: intl
+        .get('ssrc.inquiryHall.view.message.title.selectSourceTemplate')
+        .d('选择寻源模板'),
+      children: (
+        <Form dataSet={formDs} labelLayout={LabelLayout.float} columns={1}>
+          <Lov name="templateId" />
+        </Form>
+      ),
+      onOk: async () => {
+        if (!(await formDs.validate())) {
+          return false;
+        }
+        const templateId = formDs.current?.get('templateId')?.templateId;
+        if (!templateId) {
+          return false;
+        }
+        return this.createStrategicPurchase({ selectedRows, templateId });
+      },
+    });
+  }
+
+  // 通威二开 - 新建战略采购单：创建单据
+  // 说明：校验/创建参数沿用大厅【申请转招标】，
+  // 若战略采购单需要区分单据类型，请与后端确认 configCenterCode / sourceDocumentType 取值
+  @Bind()
+  async createStrategicPurchase({ selectedRows = [], templateId }) {
+    const { dispatch, organizationId } = this.props;
+    const res = await dispatch({
+      type: 'inquiryHall/createApplyToInquiry',
+      payload: {
+        organizationId,
+        prLineIdList: selectedRows.map((item) => item.prLineId),
+        prLineList: selectedRows,
+        templateId,
+        sourceFrom: 'DEMAND_POOL',
+        sourceDocumentType: 'NEW_BID',
+        configCenterCode: 'SITE.SSRC.RFX_PURCHASE_MERGE_RULE',
+      },
+    });
+    if (!res) {
+      return false;
+    }
+    notification.success();
+    const { rfxHeader = {} } = res;
+    const { rfxHeaderId, expertScoreType, sourceCategory, preQualificationFlag } = rfxHeader;
+    if (!rfxHeaderId) {
+      return undefined;
+    }
+    const searchProps = querystring.stringify({
+      expertScoreType,
+      sourceCategory,
+      preQualificationFlag,
+    });
+    return dispatch(
+      routerRedux.push({
+        pathname: this.distinguishUpdatePageUrl({ rfxHeaderId }),
+        search: searchProps,
+      })
+    );
   }
 
   @Bind()
@@ -5055,6 +5266,19 @@ class InquiryHall extends React.Component {
       skipPage();
     }
   }
+
+  /**
+   * 通威二开 - 招标：开始定标后直接进入「中标确认」页面
+   */
+  goToBidConfirmation = (rfxHeaderId, projectLineSectionId) => {
+    if (!rfxHeaderId) return;
+    this.props.history.push({
+      pathname: `${this.getJumpRoutePrefix()}/check-price/${rfxHeaderId}`,
+      search: projectLineSectionId
+        ? querystring.stringify({ projectLineSectionId })
+        : '',
+    });
+  };
 
   // // 还比价更新已读
   // handleUpdateFeedBackReadedFlag = async ({ record }) => {
@@ -6437,6 +6661,11 @@ class InquiryHall extends React.Component {
       sourceCategory = 'RFQ',
     } = record;
 
+    // 通威二开 - 招标已开标的操作弹框标题展示「定标」，询价保持「开标」
+    const operateBidTitle = this.bidFlag
+      ? intl.get('ssrc.common.view.message.target').d('定标')
+      : intl.get(`ssrc.inquiryHall.view.message.title.openingBid`).d('开标');
+
     // 新开标功能开启
     if (bidOpeningNewFlag) {
       return this.handleNewBidOpening(record);
@@ -6471,10 +6700,10 @@ class InquiryHall extends React.Component {
         title: remote
           ? remote.process(
               'SSRC_INQUIRY_HALL_NEW_LIST_PROCESS_SOURCEING_RESULT_TITLE',
-              intl.get(`ssrc.inquiryHall.view.message.title.openingBid`).d('开标'),
+              operateBidTitle,
               { rfxStatus, documentTypeName: this.documentTypeName }
             )
-          : intl.get(`ssrc.inquiryHall.view.message.title.openingBid`).d('开标'),
+          : operateBidTitle,
         children: this.bidFlag ? (
           <BidSourcingResultDrawer {...sourcingResDrawerProps} />
         ) : (
@@ -6489,6 +6718,12 @@ class InquiryHall extends React.Component {
               this.sourcingResultDrawerRef?.handleSubmit &&
               isFunction(this.sourcingResultDrawerRef.handleSubmit)
             ) {
+              // 提交前先缓存当前标段信息，Modal.destroyAll 后 ref 状态可能被清理
+              const {
+                rfxHeaderId: sectionRfxHeaderId,
+                activateSectionKey,
+                sectionTagMap = {},
+              } = this.sourcingResultDrawerRef.state || {};
               this.setState({
                 quoFeedBackLackSubmitLoading: true,
               });
@@ -6496,7 +6731,15 @@ class InquiryHall extends React.Component {
                 await this.sourcingResultDrawerRef.handleSubmit();
                 notification.success();
                 Modal.destroyAll();
-                this.allSearch();
+                // 通威二开 - 招标：选择「开始定标」后直接进入「中标确认」页面，不返回列表
+                if (this.bidFlag && Object.values(sectionTagMap).includes('CHECK_PENDING')) {
+                  this.goToBidConfirmation(
+                    sectionRfxHeaderId || rfxHeaderId,
+                    activateSectionKey || projectLineSectionId
+                  );
+                } else {
+                  this.allSearch();
+                }
               } catch {
                 return false;
               } finally {
@@ -6546,6 +6789,7 @@ class InquiryHall extends React.Component {
       serviceChargeFlag,
       remote,
       inquiryCheckPrice: this.inquiryCheckPrice,
+      goToBidConfirmation: this.goToBidConfirmation,
     };
 
     Modal.open({
@@ -6553,10 +6797,10 @@ class InquiryHall extends React.Component {
       title: remote
         ? remote.process(
             'SSRC_INQUIRY_HALL_NEW_LIST_PROCESS_SOURCEING_RESULT_TITLE',
-            intl.get(`ssrc.inquiryHall.view.message.title.openingBid`).d('开标'),
+            operateBidTitle,
             { rfxStatus, documentTypeName: this.documentTypeName }
           )
-        : intl.get(`ssrc.inquiryHall.view.message.title.openingBid`).d('开标'),
+        : operateBidTitle,
       children: this.renderOperateBid(operationBidProps),
       closable: true,
       drawer: true,
@@ -8754,6 +8998,25 @@ class InquiryHall extends React.Component {
             btnProps: {
               onClick: () => this.projectToInquiryOpen({ sourceRequest: 'OFFLINE_ENTER' }),
             },
+          },
+          // 通威二开 - 新建战略采购单，仅【自采招标】列表且授权后展示
+          // 未授权时直接不渲染，避免下拉里出现空白占位
+          {
+            name: 'createStrategicPurchase',
+            btnType: 'c7n-pro',
+            hidden:
+              path !== '/ssrc/new-bid-hall/sourced-bidding/list' ||
+              !CheckPermissionObject?.createstrategicpurchase?.approve,
+            child: (fieldName = '') =>
+              customPermissionButton({
+                display:
+                  fieldName ||
+                  intl
+                    .get('ssrc.inquiryHall.view.message.button.createStrategicPurchase')
+                    .d('新建战略采购单'),
+                onClick: () => this.openStrategicPurchaseDrawer(),
+                ...CheckPermissionObject?.createstrategicpurchase,
+              }),
           },
         ],
         child: (fieldName = '') => (
