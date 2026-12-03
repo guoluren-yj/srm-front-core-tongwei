@@ -82,7 +82,23 @@ export const supplierListDS = (nominationHeaderId, type, getCompanyId?, nominati
   primaryKey: 'nominationSupLineId',
   fields: [
     { name: 'seqNum', type: FieldType.number, label: intl.get(`${prefix}.field.seqNum`).d('序号') },
-    { name: 'isSelected', type: FieldType.string, lookupCode: 'HPFM.FLAG.NEW', label: intl.get(`${prefix}.field.isSelected`).d('是否入围'), required: type === 'submit' },
+    {
+      name: 'isSelected',
+      type: FieldType.string,
+      lookupCode: 'HPFM.FLAG.NEW',
+      label: intl.get(`${prefix}.field.isSelected`).d('是否入围'),
+      required: type === 'submit',
+      // 提交态：综评不合格的供应商不允许修改「是否入围」，字段级禁用使单元格一开始就不可编辑
+      dynamicProps: type === 'submit' ? {
+        disabled: ({ record }) => {
+          if (!record) return false;
+          const summaryValue = record.get('summaryReviewResult');
+          const summaryField = record.getField('summaryReviewResult');
+          const summaryText = summaryField?.getText ? summaryField.getText(summaryValue) : undefined;
+          return summaryText === '不合格' || summaryValue === 'NO_APPROVED' || summaryValue === '不合格';
+        },
+      } : undefined,
+    },
     { name: 'supplierCompanyNum', type: FieldType.string, label: intl.get(`${prefix}.field.supplierCode`).d('供应商编码') },
     { name: 'supplierCompanyName', type: FieldType.string, label: intl.get(`${prefix}.field.supplierCompanyName`).d('供应商名称') },
     { name: 'contactPersonLov', type: FieldType.object, lovCode: 'SSRC.SUPPLIER_CONTANCTS',dynamicProps: {

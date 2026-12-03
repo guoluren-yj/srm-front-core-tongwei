@@ -132,15 +132,6 @@ const SupplierList: React.FC<SupplierListProps> = observer(({ dataSet, type, his
   const showFin = +ff === 1 || type === 'unreleasedReadOnly';
   const btnCount = [showTech, showBiz, showFin].filter(Boolean).length;
 
-  // 综评不合格的供应商，不允许将「是否入围」改为「是」，禁用「是」选项
-  const isSummaryUnqualified = (record: any) => {
-    if (!record) return false;
-    const summaryValue = record.get('summaryReviewResult');
-    const summaryField = record.getField('summaryReviewResult');
-    const summaryText = summaryField?.getText ? summaryField.getText(summaryValue) : undefined;
-    return summaryText === '不合格' || summaryValue === 'NO_APPROVED' || summaryValue === '不合格';
-  };
-
   const columns = [
     // 操作列置顶；无技术/商务/财务任一权限时不渲染空的操作列
     !clickableReview && (type === 'pendingReview' || type === 'unreleasedReadOnly') && (nominationStatus === 'PENDING_REVIEW' || nominationStatus === 'TO_BE_RELEASED') && btnCount > 0 && {
@@ -175,16 +166,9 @@ const SupplierList: React.FC<SupplierListProps> = observer(({ dataSet, type, his
       width: 100,
       lock: 'left',
       // 提交态(submit)可编辑；查看态(view)只读展示
+      // 综评不合格的供应商由 initialDs 中该字段的 dynamicProps 直接禁用，单元格不进入编辑
       editor: (record: any) =>
-        type === 'submit' && (
-          <Select
-            name="isSelected"
-            record={record}
-            onOption={({ record: optionRecord }: any) => ({
-              disabled: isSummaryUnqualified(record) && (String(optionRecord.get('value')) === '1' || optionRecord.get('meaning') === '是'),
-            })}
-          />
-        ),
+        type === 'submit' && <Select name="isSelected" record={record} />,
     },
     {
       name: 'supplierCompanyNum',
