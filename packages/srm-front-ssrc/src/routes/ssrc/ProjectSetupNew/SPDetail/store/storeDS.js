@@ -236,6 +236,8 @@ const itemLineDS = (payload) => {
     dataVersion,
     pageSourceCategory,
     customizeUnitCode,
+    // 通威二开：查询物料行时透传的场景标识（如立项管理详情页传 view）
+    scenario,
   } = payload;
   return {
     primaryKey: 'projectLineItemId',
@@ -425,6 +427,7 @@ const itemLineDS = (payload) => {
           data: {
             projectLineSectionId,
             customizeUnitCode,
+            ...(scenario ? { scenario } : {}),
             ...(templateInfo || {}),
           },
         };

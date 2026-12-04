@@ -46,6 +46,9 @@ function StoreProvider(props = {}) {
       cuszTplPageCode: routerParams?.pageCode,
     };
   }, [routerParams]);
+  // 通威二开：按入口判断——从立项管理列表点击项目编号进入详情时跳转 url 带 scenario=view，
+  // 物料行查询才透传该标识；询价/招标大厅等其它入口不带此参数
+  const itemLineScenario = routerParams?.scenario === 'view' ? 'view' : undefined;
 
   // 获取个性化编码
   const getCustomizeUnitCodeByPageFrom = useCallback((codeName, otherPayload = {}) => {
@@ -84,8 +87,9 @@ function StoreProvider(props = {}) {
         pageSourceCategory,
         customizeUnitCode: getCustomizeUnitCodeByPageFrom('itemLineTable'),
         headerDs,
+        scenario: itemLineScenario,
       }),
-    [sourceProjectId, sourceProjectHistoryId, routerParams, pageSourceCategory]
+    [sourceProjectId, sourceProjectHistoryId, routerParams, pageSourceCategory, itemLineScenario]
   );
   const sectionOrPacketInfoDs = useDataSet(
     () =>
