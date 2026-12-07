@@ -103,17 +103,17 @@ const BidPlanNode = () => {
         name: 'attributeVarchar19',
         width: 100,
       },
-      {
-        name: 'attributeVarchar20',
-        width: 100,
-      },
+      // {
+      //   name: 'attributeVarchar20',
+      //   width: 100,
+      // },
       {
         name: 'attributeDecimal11',
         width: 130,
       },
-      {
-        name: 'attributeLongtext1',
-      },
+      // {
+      //   name: 'attributeLongtext1',
+      // },
     ];
   }, []);
 

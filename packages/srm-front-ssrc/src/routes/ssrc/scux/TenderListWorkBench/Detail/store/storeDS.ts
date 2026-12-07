@@ -200,20 +200,20 @@ const bidPlanContentDS = ({ sourceProjectId }): DataSetProps => {
         name: 'attributeVarchar19',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.currency').d('币种'),
       },
-      {
-        name: 'attributeVarchar20',
-        label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemNum').d('分项编号'),
-      },
+      // {
+      //   name: 'attributeVarchar20',
+      //   label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemNum').d('分项编号'),
+      // },
       {
         name: 'attributeDecimal11',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.totalPrice').d('采购明细金额（元）'),
       },
-      {
-        name: 'attributeLongtext1',
-        label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemAttachment').d('概算清单附件'),
-        type: FieldType.attachment,
-        bucketName: PRIVATE_BUCKET,
-      },
+      // {
+      //   name: 'attributeLongtext1',
+      //   label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemAttachment').d('概算清单附件'),
+      //   type: FieldType.attachment,
+      //   bucketName: PRIVATE_BUCKET,
+      // },
     ],
     transport: {
       read: ({ params }) => {
