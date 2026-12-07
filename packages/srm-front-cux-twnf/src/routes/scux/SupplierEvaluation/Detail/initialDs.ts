@@ -682,7 +682,7 @@ export const financeReviewInfoDS = (nominationHeaderId, nominationSupLineId): Da
   primaryKey: 'financeReviewLineId',
   fields: [
     { name: 'financeReviewLineId', type: FieldType.string, readOnly: true },
-    { name: 'year', type: FieldType.number, label: intl.get(`${prefix}.field.year`).d('年度'), required: true },
+    { name: 'year', type: FieldType.number, label: intl.get(`${prefix}.field.year`).d('年度'), required: true, numberGrouping: false },
     { name: 'operatingRevenue', type: FieldType.number, label: intl.get(`${prefix}.field.operatingRevenue`).d('营业收入（万元）'), required: true, precision: 2, numberGrouping: true },
     { name: 'netProfit', type: FieldType.number, label: intl.get(`${prefix}.field.netProfit`).d('净利润（万元）'), required: true, precision: 2, numberGrouping: true },
     { name: 'totalAssets', type: FieldType.number, label: intl.get(`${prefix}.field.totalAssets`).d('总资产（万元）'), required: true, precision: 2, numberGrouping: true },
