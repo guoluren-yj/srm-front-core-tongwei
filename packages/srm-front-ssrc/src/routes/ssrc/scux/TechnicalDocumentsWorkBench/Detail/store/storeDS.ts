@@ -191,10 +191,14 @@ const bidPlanContentDS = ({ sourceProjectId }): DataSetProps => {
       {
         name: 'attributeDate10',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.approachTime').d('进场时间'),
+        // 通威二开：只展示日期，不展示时分秒
+        type: FieldType.date,
       },
       {
         name: 'attributeDate11',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.useTime').d('投入使用时间'),
+        // 通威二开：只展示日期，不展示时分秒
+        type: FieldType.date,
       },
       {
         name: 'attributeDecimal10',
