@@ -136,6 +136,10 @@ const StoreProvider: FunctionComponent<StoreProviderProps> = (props) => {
         if (technicalFileDs) {
           technicalFileDs.loadData(res?.techFileDetailList || []);
         }
+        // 需求信息（采购申请行）来自寻源项目、与版本无关，历史版本查看时同样查询
+        if (bidPlanContentDs) {
+          bidPlanContentDs.query();
+        }
       } else {
         const results = await Promise.all([
           baseInfoDs?.query(),
