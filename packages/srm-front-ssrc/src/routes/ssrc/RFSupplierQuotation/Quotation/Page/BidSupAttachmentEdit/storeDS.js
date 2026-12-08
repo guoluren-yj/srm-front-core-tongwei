@@ -57,9 +57,11 @@ const attachmentDS = () => ({
         max: ({ record }) => (record.get('fileManageId') ? undefined : Number.MAX_SAFE_INTEGER),
       },
       max: 1,
+      // 电签系统要求文件需小于 50M（单位：字节），超限时附件会提示错误并且不允许上传
+      fileSize: 50 * 1024 * 1024,
       help: intl
         .get('scux.bidAttachment.view.tips.uploadTipOne')
-        .d('仅支持上传.docx 文件格式，且仅支持上传一份文档；'),
+        .d('仅支持上传.docx 文件格式，且仅支持上传一份文档；电签系统要求文件需小于50M；'),
     },
     {
       name: 'sourceNode',
