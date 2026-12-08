@@ -130,7 +130,8 @@ const PageHeader: React.FC<any> = () => {
       return intl.get('scux.technicalDocumentsDetail.view.title.page.create').d('技术文件维护');
     };
     return intl.get('scux.technicalDocumentsDetail.view.title.page.detail').d('技术文件详情');
-  }, []);
+    // 依赖 editorFlag：数据加载完成后 editorFlag 由 false 变为 true，标题需要跟着刷新
+  }, [editorFlag]);
 
   // 通威二开 - 返回逻辑：
   // 切换版本进入的详情页（URL 带 techVersion）点击返回，回到同路由的无版本号详情页；

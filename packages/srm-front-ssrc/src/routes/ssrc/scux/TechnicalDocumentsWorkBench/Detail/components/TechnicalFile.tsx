@@ -50,7 +50,9 @@ const BidPlanNode = () => {
         editor: editorFlag,
       },
     ];
-  }, []);
+    // 依赖 editorFlag：页面不再按 editorFlag 切换分支重挂载组件，首次渲染时数据往往还没加载完（editorFlag 为 false），
+    // 若依赖为空会把只读列配置缓存住，导致编辑页表格不可编辑
+  }, [editorFlag]);
 
   // batch delete
   const handleDelete = () => {
