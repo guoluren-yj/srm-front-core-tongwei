@@ -1493,6 +1493,8 @@ class AcceptRfxNotice extends Component {
                     rfxHeaderId={params.rfxId}
                     supplierList={winBidNoticeInfo.supplierList}
                     onRefresh={this.fetchWInnerBidNotice}
+                    // 附件列上传/删除完成后直接触发保存
+                    onSave={this.handleSave}
                     onBeforeSendNotice={this.validateBaseInfo}
                   />
                 </Panel>

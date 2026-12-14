@@ -159,6 +159,8 @@ const SupplierList = (props) => {
         name: 'qtnTotalAmount',
         header: intl.get(`${prefix}.model.twnf.summary.finalQtnTotalAmount`).d('最终价'),
         width: 140,
+        // 与「投标价」保持一致，数字靠右展示
+        align: 'right',
         renderer: ({ record, value }) =>
           isPriceBidOpened(record) ? numberSeparatorRender(value) : '-',
       },

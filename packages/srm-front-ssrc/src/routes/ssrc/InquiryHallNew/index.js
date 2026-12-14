@@ -48,6 +48,8 @@ import {
   filterNullValueObject,
   getResponse,
   getCurrentTenant,
+  getCurrentRole,
+  getCurrentUser,
 } from 'utils/utils';
 import { yesOrNoRender } from 'utils/renderer';
 import ExcelExportNew from 'hzero-front/lib/components/ExcelExportPro';
@@ -370,6 +372,9 @@ class InquiryHall extends React.Component {
     this.initDS();
     this.addInquiryHallListRefreshToWindow(); // 挂载全局方法，方便二开调用
     this.handleRemoteEventInit(); // 给二开埋点处理函数
+    // 通威二开 - 联调打印当前登录角色信息（确认 roleCode 是否用 demander 判断标题）
+    // eslint-disable-next-line no-console
+    console.log('[InquiryHallNew] currentRole:', getCurrentRole(), 'currentUser:', getCurrentUser());
   }
 
   // 组件卸载清空数据
@@ -9378,14 +9383,21 @@ class InquiryHall extends React.Component {
         tabStatus === 'toBeReleased' || tabStatus === 'all' || tabStatus === 'detailAll'
       ) || {};
 
+    // 通威二开 - 工作台标题：当前角色 code 为 demander 时显示「自行采购」，否则显示「招标文件」
+    const isDemanderRole = getCurrentRole()?.code === 'demander';
+    console.log('[InquiryHallNew] isDemanderRole:', isDemanderRole, isDemanderRole
+              ? intl.get(`ssrc.inquiryHall.view.message.title.selfPurchase`).d('自行采购')
+              : intl.get(`ssrc.inquiryHall.view.message.title.bidDocument`).d('招标文件'));
     return (
       <ModalProvider>
         <Header
-          title={intl
-            .get(`ssrc.inquiryHall.view.message.title.commonInquiryHall`, {
-              sourceCategoryName: this.sourceCategoryName,
-            })
-            .d('{sourceCategoryName}工作台')}
+          // 关闭默认标题：否则会优先使用菜单配置的名称，忽略下面的 title
+          useDefaultTitle={false}
+          title={
+            isDemanderRole
+              ? intl.get(`ssrc.inquiryHall.view.message.title.selfPurchase`).d('自行采购')
+              : intl.get(`ssrc.inquiryHall.view.message.title.bidDocument`).d('招标文件')
+          }
         >
           <RenderButtons
             customizeBtnGroup={customizeBtnGroup}

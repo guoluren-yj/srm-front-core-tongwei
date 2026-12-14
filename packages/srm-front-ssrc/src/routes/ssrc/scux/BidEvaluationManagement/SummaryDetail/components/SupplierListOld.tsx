@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Table, Button } from 'choerodon-ui/pro';
 import { ColumnProps } from 'choerodon-ui/pro/lib/table/Column.d';
+import { ColumnAlign } from 'choerodon-ui/pro/lib/table/enum';
 import { FuncType } from 'choerodon-ui/pro/lib/button/enum';
 import querystring from 'querystring';
 
@@ -75,6 +76,8 @@ const SupplierList: React.FC = () => {
       name: 'qtnTotalAmount',
       header: intl.get(`${prefix}.model.twnf.summary.finalQtnTotalAmount`).d('最终价'),
       width: 100,
+      // 与「投标价」保持一致，数字靠右展示
+      align: ColumnAlign.right,
       renderer: ({ record, value }) => (record?.get('priceBid') === '已开启' ? value : '-'),
     },
     {

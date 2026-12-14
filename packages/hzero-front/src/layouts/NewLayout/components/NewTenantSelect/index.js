@@ -5,11 +5,12 @@
  * @copyright 2022 © ZHENYUN
  */
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { connect } from 'dva';
 import { Icon, Select, useDataSet } from 'choerodon-ui/pro';
 import { routerRedux } from 'dva/router';
 import { isNil } from 'lodash';
+import request from 'utils/request';
 import intl from 'utils/intl';
 import formatterCollections from 'utils/intl/formatterCollections';
 import { cleanMenuTabs } from 'utils/menuTab';
@@ -47,6 +48,23 @@ const NewTenantSelect = function (props) {
     currentTenantId: tenantId,
     tenantId: getCurrentOrganizationId(),
   }));
+
+  // 通威二开 - 租户切换配置：默认禁止切换（只展示当前租户文字），
+  // 接口返回 flag = '1' 保持禁用，返回其他值（可编辑）才展示可切换的下拉框
+  const [tenantSwitchDisabled, setTenantSwitchDisabled] = useState(true);
+  useEffect(() => {
+    request(
+      `/marmot/v1/${getCurrentOrganizationId()}/marmot-api/RNSM1ViakicjXcJ14ib3HeMicS9A4XtfYeDZCN1bNOrPKoI`,
+      { method: 'GET' }
+    )
+      .then((res) => {
+        // 接口返回为配置记录数组，取第一条的 flag 判断
+        const config = Array.isArray(res) ? res[0] : res;
+        // flag = '0' 表示可编辑，其余（含未配置）都保持禁用
+        setTenantSwitchDisabled(String(config?.flag) !== '0');
+      })
+      .catch(() => {});
+  }, []);
 
   const handlePopupHiddenChange = useCallback(
     (hidden) => {
@@ -121,6 +139,25 @@ const NewTenantSelect = function (props) {
   );
   if (isNil(currentTenantId)) {
     return null;
+  }
+  // 租户切换被配置禁用时，不再渲染下拉框，直接以文字展示当前租户
+  if (tenantSwitchDisabled) {
+    return (
+      <span
+        className={getClassName('right', 'item')}
+        title={tenantName}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          height: '0.24rem',
+          lineHeight: '0.24rem',
+          marginTop: '-0.02rem',
+        }}
+      >
+        <Icon type="domain" style={{ marginRight: 4, verticalAlign: 'middle' }} />
+        {tenantName}
+      </span>
+    );
   }
   return (
     <Select
