@@ -9388,17 +9388,24 @@ class InquiryHall extends React.Component {
         tabStatus === 'toBeReleased' || tabStatus === 'all' || tabStatus === 'detailAll'
       ) || {};
 
-    // 通威二开 - 工作台标题：当前角色 code 为 demander 时显示「自行采购」，否则显示「招标文件」
+    // 通威二开 - 招标大厅标题：当前角色 code 为 demander 时显示「自行采购」，否则显示「招标文件」；
+    // 询价大厅保持原有标题逻辑
     const isDemanderRole = getCurrentRole()?.code === 'demander';
     return (
       <ModalProvider>
         <Header
           // 关闭默认标题：否则会优先使用菜单配置的名称，忽略下面的 title
-          useDefaultTitle={false}
+          useDefaultTitle={this.bidFlag ? false : undefined}
           title={
-            isDemanderRole
-              ? intl.get(`ssrc.inquiryHall.view.message.title.selfPurchase`).d('自行采购')
-              : intl.get(`ssrc.inquiryHall.view.message.title.bidDocument`).d('招标文件')
+            this.bidFlag
+              ? isDemanderRole
+                ? intl.get(`ssrc.inquiryHall.view.message.title.selfPurchase`).d('自行采购')
+                : intl.get(`ssrc.inquiryHall.view.message.title.bidDocument`).d('招标文件')
+              : intl
+                  .get(`ssrc.inquiryHall.view.message.title.commonInquiryHall`, {
+                    sourceCategoryName: this.sourceCategoryName,
+                  })
+                  .d('{sourceCategoryName}工作台')
           }
         >
           <RenderButtons
