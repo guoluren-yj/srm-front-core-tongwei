@@ -632,6 +632,9 @@ export default function showManuallyModal({
           ? response || {}
           : {
               ...(response || {}),
+              // 通威二开 - compare/header 接口返回的其他字段原样带入，
+              // 已映射字段写在后面，不受影响
+              ...res,
               supplierCompanyId: res?.supplierCompanyId,
               supplierCompanyIdDiffFlag: res?.supplierCompanyIdDiffFlag,
               supplierCompanyIdDiffValue: res?.supplierCompanyIdDiffValue,

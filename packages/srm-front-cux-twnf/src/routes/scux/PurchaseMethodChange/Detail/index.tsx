@@ -26,8 +26,8 @@ const Detail = ({ location, history }) => {
     () => [
       { name: 'fbcNum', _type: 'TextField' },
       { name: 'title', _type: 'TextField' },
-      { name: 'applyUser', _type: 'TextField' },
-      { name: 'applyTime', _type: 'DateTimePicker' },
+      // { name: 'applyUser', _type: 'TextField' },
+      // { name: 'applyTime', _type: 'DateTimePicker' },
       { name: 'status', _type: 'TextField' },
       { name: 'currencyCode', _type: 'TextField' },
       { name: 'amount', _type: 'Currency' },

@@ -7,6 +7,7 @@ import { observer } from 'mobx-react';
 import moment from 'moment';
 
 import intl from 'utils/intl';
+import { getCurrentRole } from 'utils/utils';
 import MutlTextFieldSearch from '@/routes/ssrc/components/MutlTextFieldSearch';
 import SearchBar from 'srm-front-boot/lib/components/SearchBarTable/SearchBar';
 
@@ -151,6 +152,10 @@ export default class Search extends Component {
     } = this.props;
 
     let searchCode = `SSRC.${sourceKey}_HALL.NEW_LIST.FILTER_BAR`;
+    // 通威二开 - 招标大厅 demander 角色使用新的查询个性化 code
+    if (sourceKey === 'BID' && getCurrentRole()?.code === 'demander') {
+      searchCode = 'SSRC.BID_HALL.NEW_LIST.FILTER_BAR_NEW';
+    }
     if (tabStatus === 'detailAll') {
       searchCode = `SSRC.${sourceKey}_HALL.NEW_LIST.DETAIL_ALL_FILTER`;
     }

@@ -49,7 +49,6 @@ import {
   getResponse,
   getCurrentTenant,
   getCurrentRole,
-  getCurrentUser,
 } from 'utils/utils';
 import { yesOrNoRender } from 'utils/renderer';
 import ExcelExportNew from 'hzero-front/lib/components/ExcelExportPro';
@@ -372,9 +371,6 @@ class InquiryHall extends React.Component {
     this.initDS();
     this.addInquiryHallListRefreshToWindow(); // 挂载全局方法，方便二开调用
     this.handleRemoteEventInit(); // 给二开埋点处理函数
-    // 通威二开 - 联调打印当前登录角色信息（确认 roleCode 是否用 demander 判断标题）
-    // eslint-disable-next-line no-console
-    console.log('[InquiryHallNew] currentRole:', getCurrentRole(), 'currentUser:', getCurrentUser());
   }
 
   // 组件卸载清空数据
@@ -7055,7 +7051,7 @@ class InquiryHall extends React.Component {
       sourceProjectId,
       multiRfxNumOrTitle,
       secondarySourceCategory: this.bidFlag ? 'NEW_BID' : null,
-      customizeUnitCode: `SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`,
+      customizeUnitCode: this.getFilterBarCustomizeCode(),
     };
     const tabsNumber = getResponse(await searchInquiryHallNumber(data));
     if (tabsNumber && !tabsNumber.failed) {
@@ -7229,6 +7225,15 @@ class InquiryHall extends React.Component {
     );
   }
 
+  // 通威二开 - 查询栏个性化 code：招标大厅 demander 角色使用 FILTER_BAR_NEW
+  getFilterBarCustomizeCode = () => {
+    console.log(getCurrentRole()?.code);
+    if (this.sourceKey === 'BID' && getCurrentRole()?.code === 'demander') {
+      return 'SSRC.BID_HALL.NEW_LIST.FILTER_BAR_NEW';
+    }
+    return `SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`;
+  };
+
   setCustomeCode() {
     const {
       onGoingDealDS,
@@ -7244,31 +7249,31 @@ class InquiryHall extends React.Component {
 
     onGoingDealDS.setQueryParameter(
       'customizeUnitCode',
-      `SSRC.${this.sourceKey}_HALL.NEW_LIST.ONGOING,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`
+      `SSRC.${this.sourceKey}_HALL.NEW_LIST.ONGOING,${this.getFilterBarCustomizeCode()}`
     );
     approvalDS.setQueryParameter(
       'customizeUnitCode',
-      `SSRC.${this.sourceKey}_HALL.NEW_LIST.APPROVAL,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`
+      `SSRC.${this.sourceKey}_HALL.NEW_LIST.APPROVAL,${this.getFilterBarCustomizeCode()}`
     );
     toBeReleasedDS.setQueryParameter(
       'customizeUnitCode',
-      `SSRC.${this.sourceKey}_HALL.NEW_LIST.WAIT_RELEASED,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`
+      `SSRC.${this.sourceKey}_HALL.NEW_LIST.WAIT_RELEASED,${this.getFilterBarCustomizeCode()}`
     );
     attentionDS.setQueryParameter(
       'customizeUnitCode',
-      `SSRC.${this.sourceKey}_HALL.NEW_LIST.NEEDATTENTION,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`
+      `SSRC.${this.sourceKey}_HALL.NEW_LIST.NEEDATTENTION,${this.getFilterBarCustomizeCode()}`
     );
     allDS.setQueryParameter(
       'customizeUnitCode',
-      `SSRC.${this.sourceKey}_HALL.NEW_LIST.ALL,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`
+      `SSRC.${this.sourceKey}_HALL.NEW_LIST.ALL,${this.getFilterBarCustomizeCode()}`
     );
     finishInquirySuccessDS.setQueryParameter(
       'customizeUnitCode',
-      `SSRC.${this.sourceKey}_HALL.NEW_LIST.FINISHED,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`
+      `SSRC.${this.sourceKey}_HALL.NEW_LIST.FINISHED,${this.getFilterBarCustomizeCode()}`
     );
     finishOthersDS.setQueryParameter(
       'customizeUnitCode',
-      `SSRC.${this.sourceKey}_HALL.NEW_LIST.OTHERS,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`
+      `SSRC.${this.sourceKey}_HALL.NEW_LIST.OTHERS,${this.getFilterBarCustomizeCode()}`
     );
     detailAllDS.setQueryParameter(
       'customizeUnitCode',
@@ -8876,7 +8881,7 @@ class InquiryHall extends React.Component {
         requestUrl: `/ssrc/v2/${organizationId}/rfx/all/excel-${isBidPath ? 'new-bid' : 'rfq'}`,
         queryParams: {
           ...excelExportQueryParams,
-          customizeUnitCode: `SSRC.${this.sourceKey}_HALL.NEW_LIST.ALL,SSRC.${this.sourceKey}_HALL.NEW_LIST.FILTER_BAR`,
+          customizeUnitCode: `SSRC.${this.sourceKey}_HALL.NEW_LIST.ALL,${this.getFilterBarCustomizeCode()}`,
         },
         templateCode: 'SRM_C_SRM_SSRC_RFX_HEADER_EXPORT',
         permissionCode: isBidPath
@@ -9385,9 +9390,6 @@ class InquiryHall extends React.Component {
 
     // 通威二开 - 工作台标题：当前角色 code 为 demander 时显示「自行采购」，否则显示「招标文件」
     const isDemanderRole = getCurrentRole()?.code === 'demander';
-    console.log('[InquiryHallNew] isDemanderRole:', isDemanderRole, isDemanderRole
-              ? intl.get(`ssrc.inquiryHall.view.message.title.selfPurchase`).d('自行采购')
-              : intl.get(`ssrc.inquiryHall.view.message.title.bidDocument`).d('招标文件'));
     return (
       <ModalProvider>
         <Header
