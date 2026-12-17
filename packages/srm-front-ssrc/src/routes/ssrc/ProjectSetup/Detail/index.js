@@ -159,19 +159,23 @@ const Index = observer((props) => {
   // 点击步骤条
   const handleClickStep = (record = {}) => {
     const { nodeStatus = null, finishedFlag = 0, nodeFlag } = record || {};
-    const id = headerInfo.sourceHeaderId
+    const id = headerInfo.sourceHeaderId;
+    const bidDetailNodes = ['RELEASE_PREPARE', 'IN_QUOTATION', 'CHECK_PENDING', 'FINISHED', 'OPEN_BID_PENDING', 'SCORING'];
+
+    // 这些节点的内容在询价单详情中查看，已到达（含当前）节点点击直接跳转
+    if (!finishedFlag && bidDetailNodes.includes(nodeStatus) && id) {
+      history.push({
+        pathname: `/ssrc/new-bid-hall/bid-detail/${id}`,
+        search: querystring.stringify({
+          rfxHeaderId: id,
+          sourceCategory: 'RFQ',
+          inComingStatus: nodeStatus,
+        }),
+      });
+      return;
+    }
+
     if (!finishedFlag && nodeFlag > 0) {
-      if (['RELEASE_PREPARE', 'IN_QUOTATION', 'CHECK_PENDING', 'FINISHED', 'OPEN_BID_PENDING', 'SCORING'].includes(nodeStatus) && id) {
-        history.push({
-          pathname: `/ssrc/new-bid-hall/bid-detail/${id}`,
-          search: querystring.stringify({
-            rfxHeaderId: id,
-            sourceCategory: 'RFQ',
-            inComingStatus: nodeStatus,
-          }),
-        });
-        return;
-      }
       notification.warning({
         message: intl
           .get('ssrc.projectSetup.view.warning.noCurrentStatusView')

@@ -58,6 +58,8 @@ const processOperationIconMap = {
   BARGAIN_CLOSE: 'monetization_on', // 结束线上议价
   EXTERNAL_APPROVE: 'authorize', // 外部审批通过
   EXTERNAL_REJECT: 'authorize', // 外部审批拒绝
+  CUX_APPROVED: 'authorize', // 外部系统审批通过（通威二开）
+  CUX_REJECTED: 'authorize', // 外部系统审批拒绝（通威二开）
   UPDATE_RFX: 'mode_edit', // 修改了询价单
   RETURN_PREQUEL: 'reply', // 退回预审文件
   BIDDING_DELETE_PRICE: 'delete_forever', // 竞价大厅-禁止报价

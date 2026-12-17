@@ -29,7 +29,7 @@ const HOCComponent = (Com) => {
         organizationId: getCurrentOrganizationId(),
       }))(
         formatterCollections({
-          code: ['ssrc.inquiryHall', 'ssrc.common', 'ssta.common', 'ssrc.scux'],
+          code: ['ssrc.inquiryHall', 'ssrc.common', 'ssta.common', 'ssrc.scux', 'ssrc.supplierQuotation'],
         })(
           remoteHoc({
             code: 'SSRC_INQUIRY_HALL_MONITOR',

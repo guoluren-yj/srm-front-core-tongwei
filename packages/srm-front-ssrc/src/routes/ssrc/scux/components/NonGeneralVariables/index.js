@@ -136,8 +136,8 @@ const Index = (props) => {
       dataSet={nonGeneralVariablesDs}
       columns={columns}
       buttons={editorFlag ? buttons : []}
-      // 固定高度约展示10条数据，超出部分表格内部滚动
-      style={{ height: 420 }}
+      // 高度自适应数据条数，最多约展示10条，超出部分表格内部滚动
+      style={{ maxHeight: 420 }}
     />
   );
 };

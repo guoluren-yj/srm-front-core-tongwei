@@ -187,10 +187,14 @@ const bidPlanContentDS = ({ sourceProjectId }): DataSetProps => {
       {
         name: 'attributeDate10',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.approachTime').d('进场时间'),
+        // 通威二开：只展示日期，不展示时分秒
+        type: FieldType.date,
       },
       {
         name: 'attributeDate11',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.useTime').d('投入使用时间'),
+        // 通威二开：只展示日期，不展示时分秒
+        type: FieldType.date,
       },
       {
         name: 'attributeDecimal10',
@@ -200,20 +204,20 @@ const bidPlanContentDS = ({ sourceProjectId }): DataSetProps => {
         name: 'attributeVarchar19',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.currency').d('币种'),
       },
-      {
-        name: 'attributeVarchar20',
-        label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemNum').d('分项编号'),
-      },
+      // {
+      //   name: 'attributeVarchar20',
+      //   label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemNum').d('分项编号'),
+      // },
       {
         name: 'attributeDecimal11',
         label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.totalPrice').d('采购明细金额（元）'),
       },
-      {
-        name: 'attributeLongtext1',
-        label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemAttachment').d('概算清单附件'),
-        type: FieldType.attachment,
-        bucketName: PRIVATE_BUCKET,
-      },
+      // {
+      //   name: 'attributeLongtext1',
+      //   label: intl.get('scux.bidPlanDetail.model.twnf.bidPlanContent.itemAttachment').d('概算清单附件'),
+      //   type: FieldType.attachment,
+      //   bucketName: PRIVATE_BUCKET,
+      // },
     ],
     transport: {
       read: ({ params }) => {

@@ -80,7 +80,16 @@ const OperationRecordItem = (props) => {
 
   // 渲染新的操作记录审批描述
   const renderRfxApprove = () => {
-    return ['EXTERNAL_APPROVE', 'APPROVE'].includes(item.processOperation) ? (
+    // 通威二开：CUX_APPROVED / CUX_REJECTED 为 OA 外部审批回调，统一展示「外部系统审批通过/拒绝」
+    const isCuxApproval = ['CUX_APPROVED', 'CUX_REJECTED'].includes(item.processOperation);
+    // 通威二开：审批文案中的单据对象与操作记录其它动作保持一致，招标文件详情页显示「招标文件」
+    const approveTitle =
+      dataType === 'rf'
+        ? `【${rfTitle}】`
+        : rfx?.tenderDocumentFlag
+        ? `【${intl.get('ssrc.common.view.message.tenderDocument').d('招标文件')}】`
+        : `【${intl.get('ssrc.common.view.message.rfx').d('询价单')}】`;
+    return ['EXTERNAL_APPROVE', 'APPROVE', 'CUX_APPROVED'].includes(item.processOperation) ? (
       <span>
         {!item?.processSystemCode || item?.processSystemCode === 'SRM' ? (
           <span className={styles['operation-record-item-conent-desc-approve']}>
@@ -91,15 +100,13 @@ const OperationRecordItem = (props) => {
               {`${intl.get(`ssrc.common.status.approved`).d('工作流审批通过')}`}
             </a>
           </span>
-        ) : item.realName ? (
+        ) : item.realName && !isCuxApproval ? (
           <>
             <span className={styles['operation-content-point-word']}>
               {`${item?.realName}（${item?.loginName}）`}
             </span>
             <span>{intl.get('ssrc.common.view.message.finallyApproved').d('最终审批了')}</span>
-            <span className={styles['operation-content-point-word']}>
-              {`【${intl.get('ssrc.common.view.message.rfx').d('询价单')}】`}
-            </span>
+            <span className={styles['operation-content-point-word']}>{approveTitle}</span>
             <span>
               {`，${intl.get('ssrc.common.view.message.resultApproved').d('审批结果为')}:`}
             </span>
@@ -128,11 +135,11 @@ const OperationRecordItem = (props) => {
               {`${intl.get(`ssrc.common.status.rejected`).d('工作流审批拒绝')}`}
             </a>
           </span>
-        ) : item?.realName ? (
+        ) : item?.realName && !isCuxApproval ? (
           <>
             <span>{`${item?.realName}（${item?.loginName}）`}</span>
             <span>{intl.get('ssrc.common.view.message.finallyApproved').d('最终审批了')}</span>
-            <span>{`【${intl.get('ssrc.common.view.message.rfx').d('询价单')}】`}</span>
+            <span>{approveTitle}</span>
             <span>
               {`，${intl.get('ssrc.common.view.message.resultApproved').d('审批结果为')}:`}
             </span>
@@ -171,9 +178,15 @@ const OperationRecordItem = (props) => {
       </div>
       <div className={styles['operation-record-item-conent']}>
         <div className={styles['operation-record-item-conent-desc']}>
-          {!['APPROVE', 'REJECT', 'DOC_DELIVER', 'EXTERNAL_APPROVE', 'EXTERNAL_REJECT'].includes(
-            item.processOperation
-          ) &&
+          {![
+            'APPROVE',
+            'REJECT',
+            'DOC_DELIVER',
+            'EXTERNAL_APPROVE',
+            'EXTERNAL_REJECT',
+            'CUX_APPROVED',
+            'CUX_REJECTED',
+          ].includes(item.processOperation) &&
             (dataType === 'rf' &&
             ['RELEASE_APPROVED', 'CHECK_APPROVED', 'RELEASE_REFUSED', 'CHECK_REFUSED'].includes(
               item.processOperation
@@ -241,9 +254,14 @@ const OperationRecordItem = (props) => {
             </>
           )}
           {newFlag &&
-            ['APPROVE', 'REJECT', 'EXTERNAL_REJECT', 'EXTERNAL_APPROVE'].includes(
-              item.processOperation
-            ) &&
+            [
+              'APPROVE',
+              'REJECT',
+              'EXTERNAL_REJECT',
+              'EXTERNAL_APPROVE',
+              'CUX_APPROVED',
+              'CUX_REJECTED',
+            ].includes(item.processOperation) &&
             renderRfxApprove()}
           {!newFlag && item.processOperation === 'APPROVE' && (
             <>
@@ -257,7 +275,8 @@ const OperationRecordItem = (props) => {
               </span>
             </>
           )}
-          {!newFlag && item.processOperation === 'EXTERNAL_APPROVE' && (
+          {!newFlag &&
+            ['EXTERNAL_APPROVE', 'CUX_APPROVED'].includes(item.processOperation) && (
             <>
               <span className={styles['operation-record-item-conent-desc-approve']}>
                 <span className={styles['operation-record-item-conent-desc-approve-text']}>
@@ -278,7 +297,8 @@ const OperationRecordItem = (props) => {
               </span>
             </>
           )}
-          {!newFlag && item.processOperation === 'EXTERNAL_REJECT' && (
+          {!newFlag &&
+            ['EXTERNAL_REJECT', 'CUX_REJECTED'].includes(item.processOperation) && (
             <>
               <span className={styles['operation-record-item-conent-desc-reject']}>
                 <span className={styles['operation-record-item-conent-desc-reject-text']}>

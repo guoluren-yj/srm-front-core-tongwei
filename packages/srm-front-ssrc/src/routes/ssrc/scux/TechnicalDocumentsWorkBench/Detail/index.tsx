@@ -18,10 +18,6 @@ import Style from './index.less';
 const { TabPane } = Tabs;
 
 const PageContent: React.FC<any> = () => {
-  const {
-    editorFlag
-  } = useStore();
-
   return (
     <>
       <Card
@@ -39,22 +35,19 @@ const PageContent: React.FC<any> = () => {
         <BaseInfo />
       </Card>
       <Card
-        title={editorFlag ? null : intl.get('scux.technicalDocumentsDetail.view.tab.technicalFile').d('技术文件（含图纸）')}
+        title={null}
         id="cuxTechnicalBasicInfo3"
         bordered={false}
       >
-        {editorFlag ? (
-          <Tabs className='scux-technical-documents-content-detail-tabs'>
-            <TabPane tab={intl.get('scux.technicalDocumentsDetail.view.tab.technicalFile').d('技术文件（含图纸）')} key="technicalFile">
-              <TechnicalFile />
-            </TabPane>
-            <TabPane tab={intl.get('scux.bidPlanDetail.view.tab.bidPlanContent').d('需求信息')} key="bidPlanContent">
-              <BidPlanContent />
-            </TabPane>
-          </Tabs>
-        ) : (
-          <TechnicalFile />
-        )}
+        {/* 查看、编辑页面保持一致，都展示「技术文件」「需求信息」页签 */}
+        <Tabs className='scux-technical-documents-content-detail-tabs'>
+          <TabPane tab={intl.get('scux.technicalDocumentsDetail.view.tab.technicalFile').d('技术文件（含图纸）')} key="technicalFile">
+            <TechnicalFile />
+          </TabPane>
+          <TabPane tab={intl.get('scux.bidPlanDetail.view.tab.bidPlanContent').d('需求信息')} key="bidPlanContent">
+            <BidPlanContent />
+          </TabPane>
+        </Tabs>
       </Card>
     </>
   );

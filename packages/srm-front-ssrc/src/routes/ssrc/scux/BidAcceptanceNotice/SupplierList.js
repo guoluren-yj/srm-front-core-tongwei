@@ -8,7 +8,7 @@ import React, { useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { observer } from 'mobx-react';
 import { Table, Button, Attachment, useDataSet } from 'choerodon-ui/pro';
 import { ColumnLock } from 'choerodon-ui/pro/lib/table/enum';
-import { isFunction } from 'lodash';
+import { debounce, isFunction } from 'lodash';
 
 import intl from 'utils/intl';
 import notification from 'utils/notification';
@@ -32,11 +32,25 @@ const SupplierList = (props) => {
     rfxHeaderId,
     supplierList = [],
     onRefresh,
+    onSave,
     onBeforeSendNotice,
     apiRef = useRef(),
   } = props;
 
   const supplierListDs = useDataSet(() => bidSupplierListDS(), []);
+
+  // 附件（中标附件/签章附件）上传、删除完成后直接触发保存。
+  // afterDelete 在 DataSet 写回删除结果之前触发，这里用 debounce 延后，确保保存时取到最新值；
+  // 同时也能合并多文件上传/删除产生的多次回调
+  const triggerSaveAfterAttachmentChange = useMemo(
+    () =>
+      debounce(() => {
+        if (isFunction(onSave)) {
+          onSave();
+        }
+      }, 200),
+    [onSave]
+  );
 
   useEffect(() => {
     supplierListDs.loadData(supplierList || []);
@@ -203,6 +217,9 @@ const SupplierList = (props) => {
               accept={BID_NOTICE_ATTACHMENT_ACCEPT}
               viewMode="popup"
               funcType="link"
+              // 上传/删除完成后直接保存
+              afterUpload={() => triggerSaveAfterAttachmentChange()}
+              afterDelete={() => triggerSaveAfterAttachmentChange()}
             />
           ) : (
             undefined
@@ -261,6 +278,9 @@ const SupplierList = (props) => {
               // accept={BID_NOTICE_ATTACHMENT_ACCEPT}
               viewMode="popup"
               funcType="link"
+              // 上传/删除完成后直接保存
+              afterUpload={() => triggerSaveAfterAttachmentChange()}
+              afterDelete={() => triggerSaveAfterAttachmentChange()}
             />
           ) : (
             undefined

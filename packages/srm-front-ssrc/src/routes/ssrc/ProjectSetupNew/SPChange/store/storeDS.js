@@ -1128,6 +1128,8 @@ const itemLineDS = (payload) => {
           data: {
             projectLineSectionId,
             customizeUnitCode,
+            // 通威二开：变更页请求物料行时标识场景，后端据此按变更逻辑返回数据
+            scenario: 'change',
           },
         };
       },

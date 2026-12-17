@@ -35,7 +35,12 @@ const EvaluationInfo: React.FC<EvaluationInfoProps> = ({ dataSet, type }) => {
       // { name: 'bidDirectorName', _type: 'TextField', disabled: true, label: '入围负责人' },
       { name: 'financePersonLov', _type: 'Lov', disabled: readOnly },
       { name: 'supManagerPersonLov', _type: 'Lov', disabled: readOnly },
-      type === 'submit' && { name: 'functionalHeadUserLov', _type: 'Lov' },
+      // 职能部门负责人：提交态可编辑，查看态只读展示
+      (type === 'submit' || isView) && {
+        name: 'functionalHeadUserLov',
+        _type: 'Lov',
+        disabled: type !== 'submit',
+      },
       { name: 'caseRequirementCount', _type: 'NumberField', disabled: readOnly },
       { name: 'warrantyPolicy', _type: 'TextField', disabled: readOnly },
       showApprovalNote && { name: 'submitDesc', newLine: true, _type: 'TextArea', disabled: type !== 'submit', required: type === 'submit', colSpan: 3 },

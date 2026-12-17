@@ -25,11 +25,12 @@ import {
   getCurrentTenant,
 } from 'utils/utils';
 import intl from 'utils/intl';
+import request from 'utils/request';
 import formatterCollections from 'utils/intl/formatterCollections';
 import notification from 'utils/notification';
 import { openTab } from 'utils/menuTab';
 import CommonImportNew from 'hzero-front/lib/components/Import';
-import { SRM_SSRC } from '_utils/config';
+import { SRM_SSRC, SRM_MARMOT } from '_utils/config';
 
 import { fetchConfigSheet } from '@/services/inquiryHallNewService';
 import common from '@/routes/ssrc/common.less';
@@ -60,6 +61,7 @@ class Score extends Component {
       activeKey: 'elements',
       tenantId: getCurrentOrganizationId(),
       newScoreFlag: false, // 新分值法
+      exportLoading: false,
     };
   }
 
@@ -291,6 +293,69 @@ class Score extends Component {
     });
   }
 
+  /**
+   * marmot 导出：接口返回的是文件下载地址，拿到地址后触发浏览器下载
+   * @param {String} apiCode marmot-api 接口编码
+   */
+  @Bind()
+  async handleExport(apiCode) {
+    const { tenantId, exportLoading } = this.state;
+    if (exportLoading) return;
+    this.setState({ exportLoading: true });
+    try {
+      const response = await request(`${SRM_MARMOT}/v1/${tenantId}/marmot-api/${apiCode}`, {
+        method: 'GET',
+        responseType: 'text',
+      });
+      let downloadUrl = getResponse(response);
+      if (typeof downloadUrl === 'string') {
+        // 返回体可能是普通文本地址，也可能是 JSON 字符串
+        try {
+          downloadUrl = JSON.parse(downloadUrl);
+        } catch (e) {
+          // 普通文本地址直接使用
+        }
+      }
+      if (downloadUrl && typeof downloadUrl === 'object') {
+        downloadUrl = downloadUrl.url || downloadUrl.data || '';
+      }
+      if (!downloadUrl || typeof downloadUrl !== 'string') {
+        notification.error({
+          message: intl
+            .get(`${promptCode}.view.message.exportUrlEmpty`)
+            .d('导出失败，未获取到文件下载地址'),
+        });
+        return;
+      }
+      // 下载地址跨域，download 属性不生效，但地址本身带了
+      // response-content-disposition=attachment，浏览器会直接下载而不跳转页面
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.href = downloadUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      this.setState({ exportLoading: false });
+    }
+  }
+
+  /**
+   * 评分要素导出
+   */
+  @Bind()
+  handleElementsExport() {
+    this.handleExport('NQWoIEjrDrdCQ5l3Ro88ic3V6gWLB1Jq2Lxw0bt6l84w');
+  }
+
+  /**
+   * 评分模板导出
+   */
+  @Bind()
+  handleTemplateExport() {
+    this.handleExport('NQWoIEjrDrdCQ5l3Ro88ic94ib8Wk7aUF8RJY3OCuJFaE');
+  }
+
   @Bind()
   renderElementsTable(elementsProps) {
     return <ElementsTable {...elementsProps} />;
@@ -315,7 +380,7 @@ class Score extends Component {
       custLoading,
       customizeBtnGroup,
     } = this.props;
-    const { activeKey, newScoreFlag = false } = this.state;
+    const { activeKey, newScoreFlag = false, exportLoading } = this.state;
 
     const isElementsSave = elementsList.filter(
       (o) => o._status === 'create' || o._status === 'update'
@@ -393,6 +458,28 @@ class Score extends Component {
               {intl.get(`ssrc.inquiryHall.view.button.import`).d('导入')}
             </Button>,
             <CommonImportNew {...importProps} />,
+            // 评分要素导出仅在评分要素定义页签显示，评分模板导出仅在评分模板定义页签显示
+            activeKey === 'elements' ? (
+              <Button
+                type="default"
+                icon="export"
+                loading={exportLoading}
+                onClick={() => this.handleElementsExport()}
+                name="elementsExport"
+              >
+                {intl.get('hzero.common.button.export').d('导出')}
+              </Button>
+            ) : (
+              <Button
+                type="default"
+                icon="export"
+                loading={exportLoading}
+                onClick={() => this.handleTemplateExport()}
+                name="templateExport"
+              >
+                {intl.get('hzero.common.button.export').d('导出')}
+              </Button>
+            ),
           ])}
         </Header>
         <Content style={{ padding: '0px 16px' }}>

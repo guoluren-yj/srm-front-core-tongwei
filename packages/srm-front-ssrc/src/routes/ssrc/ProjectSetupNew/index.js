@@ -1751,6 +1751,8 @@ class ProjectSetup extends Component {
     const { sourceProjectId } = record.toData();
     const search = querystring.stringify({
       current: 'newProjectSetup',
+      // 通威二开：标识从立项管理列表进入详情，详情页物料行查询时透传 scenario=view
+      scenario: 'view',
     });
     this.props.history.push({
       pathname: `/ssrc/new-project-setup/detail/${sourceProjectId}`,

@@ -2902,6 +2902,8 @@ const QuotationComponent = (props = {}) => {
 
     const { quotationEndDate, currentDateTime } = countDownTimer || {};
     const currentBargainFlag = bargainStatus === 'BARGAINING_ONLINE'; // 议价
+    // 通威二开：招标议价中不显示顶部的议价截止时间
+    const cuxHideBargainCutOff = !!bidFlag && currentBargainFlag;
 
     // 如果单子报价已经截止，进入议价状态，则截止时间从头接口取，否则从轮询中取
     const countDownEndDate = currentBargainFlag ? quotationEndDateHeader : quotationEndDate;
@@ -2945,7 +2947,14 @@ const QuotationComponent = (props = {}) => {
         {/* 通威二开：左侧标题弹性收缩（超出省略），右侧倒计时固定不换行，避免新增倒计时后小屏换行/挤压 */}
         <div
           className={Style['rfx-header-wrapper']}
-          style={{ flex: '1 1 auto', minWidth: 0, overflow: 'hidden', paddingRight: '16px' }}
+          style={{
+            flex: '1 1 auto',
+            minWidth: 0,
+            overflow: 'hidden',
+            paddingRight: '16px',
+            // 通威二开：隐藏议价截止时间后右侧没有大号倒计时撑起基线，标题改为自身垂直居中
+            ...(cuxHideBargainCutOff ? { display: 'flex', alignItems: 'center' } : {}),
+          }}
         >
           <span
             className={Style['card-title-rfx-info']}
@@ -3031,13 +3040,16 @@ const QuotationComponent = (props = {}) => {
             sysNow={currentDateTime}
             numberStyle={{ fontWeight: '500', fontSize: '24px', color: '#f05434' }}
             items={[
-              {
-                key: 'quotationEndTime',
-                label: `${title}${intl
-                  .get('ssrc.supplierQuotation.view.supQuo.cutOffTime')
-                  .d('截止时间')}`,
-                endTime: countDownEndDate,
-              },
+              // 通威二开：招标议价中不显示顶部的议价截止时间
+              cuxHideBargainCutOff
+                ? null
+                : {
+                    key: 'quotationEndTime',
+                    label: `${title}${intl
+                      .get('ssrc.supplierQuotation.view.supQuo.cutOffTime')
+                      .d('截止时间')}`,
+                    endTime: countDownEndDate,
+                  },
               // 通威二开：保证金缴纳截止时间，仅未投标(attributeDatetime3 有值)时展示倒计时
               showBidBondCountDown
                 ? {

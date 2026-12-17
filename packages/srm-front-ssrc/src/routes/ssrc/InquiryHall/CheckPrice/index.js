@@ -4870,8 +4870,7 @@ class CheckPrice extends Component {
                           {/* 通威二开 - 招标页面提交后的提示框不展示「完成招标」「取消招标」按钮 */}
                           {(recommendStrategy.split(',') || [])
                             .filter(
-                              (item) =>
-                                !(this.bidFlag && ['CANCEL', 'RELEASE'].includes(item))
+                              (item) => !(this.bidFlag && ['CANCEL', 'RELEASE'].includes(item))
                             )
                             .map((item) => btnObj[item])}
                           {recommendStrategy.includes('RECOMMENDATION') && ok}
@@ -6305,7 +6304,8 @@ class CheckPrice extends Component {
     const submitButtonDisabled =
       (roundHeaderStatus === 'ROUND_CHECKING' &&
         new Date(roundQuotationEndDate) > currentDateTimeValue) ||
-      activeKey === 'attachmentList';
+      activeKey === 'attachmentList' ||
+      activeKey === 'attachmentTable';
     // 竞价大厅-竞价单标识
     const newBiddingFlag = sourceCategory === 'RFA' && (biddingFlag === 1 || biddingFlag === '1');
 

@@ -162,7 +162,6 @@ const getProcessOperationAction = (
     // 通威二开 - 仅招标文件详情页（tenderDocumentFlag）对象统一称「招标文件」
     rfxTitle = tenderDocumentFlag ? tenderDocumentTitle : `【${documentTypeName}】`;
   }
-
   const { expertName = '', supplierCompanyName = '' } = actionExpandParam || {};
 
   const processOperationActionMap = {
@@ -660,6 +659,43 @@ const getProcessOperationAction = (
       realNameTitle,
       intl.get('ssrc.common.view.message.submitAction').d('提交了'),
       `【${intl.get(`ssrc.common.view.message.cux.twnf.preCheck`).d('定标')}】`,
+    ],
+    CUX_PUBLISH: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.releaseAction').d('发布了'),
+      `【${intl.get('ssrc.common.view.message.tenderDocument').d('招标文件')}】`,
+    ],
+    CUX_OPEN: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.openIngAction').d('开启了'),
+      `【${processRemark}】`,
+    ],
+    CUX_LOTTERY: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.startAction').d('发起了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.lottery`).d('抽签')}】`,
+    ],
+    CUX_BUDGET_SUBMIT: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.budgetSubmit`).d('超概算审批')}】`,
+    ],
+    CUX_ESIGN_SUBMIT: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.esignSubmit`).d('文件用印')}】`,
+    ],
+    CUX_BARGAIN_SUBMIT: [
+      realNameTitle,
+      intl.get('ssrc.common.view.message.submitAction').d('提交了'),
+      `【${intl.get(`ssrc.common.view.message.cux.twnf.bargainSubmit`).d('标后议价')}】`,
+    ],
+    // 外部系统（OA）审批回调，展示成与 EXTERNAL_APPROVE/EXTERNAL_REJECT 一致
+    CUX_APPROVED: [
+      intl.get('ssrc.common.view.message.externalSystemApproved').d('外部系统审批通过'),
+    ],
+    CUX_REJECTED: [
+      intl.get('ssrc.common.view.message.externalSystemRejected').d('外部系统审批拒绝'),
     ],
     /* end   ------ 通威农发-二开 --------------- */
     ...(cuxMap || {}),

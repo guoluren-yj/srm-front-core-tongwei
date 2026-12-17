@@ -20,7 +20,7 @@ export const basicInfoDS = (nominationHeaderId, type, nominationVersion?): DataS
     { name: 'sourceProjectName', type: FieldType.string, label: intl.get(`${prefix}.field.sourceProjectName`).d('招标名称') },
     { name: 'positionLov', type: FieldType.object, lovCode: 'SCUX_TWNF_LOV_POSITION', label: '岗位', ignore: FieldIgnore.always },
     { name: 'bidDirectorName', type: FieldType.string, label: intl.get(`${prefix}.field.bidDirectorName`).d('入围负责人') },
-    { name: 'technicalPersonName', type: FieldType.string, lovCode: 'SCUX.HPFM.TW..EMPLOYEE', textField: 'name', label: intl.get(`${prefix}.field.technicalPerson`).d('技术人员') },
+    { name: 'technicalPersonName', type: FieldType.string, lovCode: 'SCUX.HPFM.TW..EMPLOYEE', textField: 'name', label: intl.get(`${prefix}.field.technicalPerson`).d('技术负责人') },
     { name: 'technologyUserFlag', type: FieldType.string },
     { name: 'businessUserFlag', type: FieldType.string },
     { name: 'financeUserFlag', type: FieldType.string },
@@ -36,11 +36,11 @@ export const basicInfoDS = (nominationHeaderId, type, nominationVersion?): DataS
     { name: 'supManagerPersonLov', type: FieldType.object, lovCode: 'SCUX.HPFM.TW..EMPLOYEE', textField: 'name', label: intl.get(`${prefix}.field.supManagerPerson`).d('供应商专管员'), required: true, ignore: FieldIgnore.always, },
     { name: 'supManagerPerson', bind: 'supManagerPersonLov.employeeId' },
     { name: 'supManagerPersonName', bind: 'supManagerPersonLov.name' },
-    ...(type === 'submit' ? [
-      { name: 'functionalHeadUserLov', type: FieldType.object, lovCode: 'SCUX.HPFM.TW..EMPLOYEE', textField: 'name', label: intl.get(`${prefix}.field.functionalHeadUser`).d('职能部门负责人'), required: true, ignore: FieldIgnore.always },
-      { name: 'functionalHeadUser', bind: 'functionalHeadUserLov.employeeId' },
-      { name: 'functionalHeadUserName', bind: 'functionalHeadUserLov.name' },
-    ] : []),{ name: 'positionId', bind: 'positionLov.positionId' },
+    // 职能部门负责人：提交态可编辑且必填，查看态只读展示
+    { name: 'functionalHeadUserLov', type: FieldType.object, lovCode: 'SCUX.HPFM.TW..EMPLOYEE', textField: 'name', label: intl.get(`${prefix}.field.functionalHeadUser`).d('职能部门负责人'), required: type === 'submit', ignore: FieldIgnore.always },
+    { name: 'functionalHeadUser', bind: 'functionalHeadUserLov.employeeId' },
+    { name: 'functionalHeadUserName', bind: 'functionalHeadUserLov.name' },
+    { name: 'positionId', bind: 'positionLov.positionId' },
     { name: 'positionName', bind: 'positionLov.positionName' },
     { name: 'reviewType', type: FieldType.string, lookupCode: 'SCUX.TWNF_BID_BUS_TYPE', label: '标的类型', required: true },
     { name: 'caseRequirementCount', type: FieldType.number, label: intl.get(`${prefix}.field.caseRequirementCount`).d('案例要求数量'), required: true },
@@ -82,7 +82,23 @@ export const supplierListDS = (nominationHeaderId, type, getCompanyId?, nominati
   primaryKey: 'nominationSupLineId',
   fields: [
     { name: 'seqNum', type: FieldType.number, label: intl.get(`${prefix}.field.seqNum`).d('序号') },
-    { name: 'isSelected', type: FieldType.string, lookupCode: 'HPFM.FLAG.NEW', label: intl.get(`${prefix}.field.isSelected`).d('是否入围'), required: type === 'submit' },
+    {
+      name: 'isSelected',
+      type: FieldType.string,
+      lookupCode: 'HPFM.FLAG.NEW',
+      label: intl.get(`${prefix}.field.isSelected`).d('是否入围'),
+      required: type === 'submit',
+      // 提交态：综评不合格的供应商不允许修改「是否入围」，字段级禁用使单元格一开始就不可编辑
+      dynamicProps: type === 'submit' ? {
+        disabled: ({ record }) => {
+          if (!record) return false;
+          const summaryValue = record.get('summaryReviewResult');
+          const summaryField = record.getField('summaryReviewResult');
+          const summaryText = summaryField?.getText ? summaryField.getText(summaryValue) : undefined;
+          return summaryText === '不合格' || summaryValue === 'NO_APPROVED' || summaryValue === '不合格';
+        },
+      } : undefined,
+    },
     { name: 'supplierCompanyNum', type: FieldType.string, label: intl.get(`${prefix}.field.supplierCode`).d('供应商编码') },
     { name: 'supplierCompanyName', type: FieldType.string, label: intl.get(`${prefix}.field.supplierCompanyName`).d('供应商名称') },
     { name: 'contactPersonLov', type: FieldType.object, lovCode: 'SSRC.SUPPLIER_CONTANCTS',dynamicProps: {
@@ -459,7 +475,7 @@ fields: [
     { name: 'companyName', type: FieldType.string, label: intl.get(`${prefix}.field.companyName`).d('公司') },
     { name: 'sourceProjectName', type: FieldType.string, label: intl.get(`${prefix}.field.sourceProjectName`).d('招标名称') },
     { name: 'bidDirectorName', type: FieldType.string, label: intl.get(`${prefix}.field.bidDirectorName`).d('入围负责人') },
-    { name: 'technicalPersonName', type: FieldType.string, label: intl.get(`${prefix}.field.technicalPerson`).d('技术人员') },
+    { name: 'technicalPersonName', type: FieldType.string, label: intl.get(`${prefix}.field.technicalPerson`).d('技术负责人') },
 
     // 评审详情数据集
     { name: 'nominationNum', type: FieldType.string, label: intl.get(`${prefix}.field.nominationNum`).d('入围单编号') },
@@ -666,7 +682,7 @@ export const financeReviewInfoDS = (nominationHeaderId, nominationSupLineId): Da
   primaryKey: 'financeReviewLineId',
   fields: [
     { name: 'financeReviewLineId', type: FieldType.string, readOnly: true },
-    { name: 'year', type: FieldType.number, label: intl.get(`${prefix}.field.year`).d('年度'), required: true },
+    { name: 'year', type: FieldType.number, label: intl.get(`${prefix}.field.year`).d('年度'), required: true, numberGrouping: false },
     { name: 'operatingRevenue', type: FieldType.number, label: intl.get(`${prefix}.field.operatingRevenue`).d('营业收入（万元）'), required: true, precision: 2, numberGrouping: true },
     { name: 'netProfit', type: FieldType.number, label: intl.get(`${prefix}.field.netProfit`).d('净利润（万元）'), required: true, precision: 2, numberGrouping: true },
     { name: 'totalAssets', type: FieldType.number, label: intl.get(`${prefix}.field.totalAssets`).d('总资产（万元）'), required: true, precision: 2, numberGrouping: true },

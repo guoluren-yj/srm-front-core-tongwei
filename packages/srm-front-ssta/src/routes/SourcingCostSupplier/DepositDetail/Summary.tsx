@@ -120,15 +120,12 @@ const Summary = observer(() => {
         )}
         {amountDetailFlag && (
           <div className="detail-summary-row">
+            {/* 通威二开：隐藏保证金缴纳服务费金额和保证金转出金额 */}
             <AmountCard name="remainingRefundableAmount" />
             <div className="amount-sign">=</div>
             <AmountCard name="paidAmount" />
             <div className="amount-sign">-</div>
-            <AmountCard name="payForServerAmount" />
-            <div className="amount-sign">-</div>
             <AmountCard name="returnAmount" />
-            <div className="amount-sign">-</div>
-            <AmountCard name="payOutAmount" help={intl.get('ssta.sourcingCost.view.help.depositTransferredOtherDepositsAmount').d('保证金转其他保证金金额')} />
           </div>
         )}
       </div>
