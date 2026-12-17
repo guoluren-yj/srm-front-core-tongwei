@@ -16,6 +16,7 @@ import { downloadFileByAxios } from 'hzero-front/lib/services/api';
 import { stringify } from 'querystring';
 import { tableDataSet, intlPrompt } from './initialDs';
 import { openDocumentDetailModal } from '../modals/DocumentDetailModal';
+import { normalizeUrl } from '../utils';
 
 const PurchaseMethodChangeList = ({ history }) => {
   const tableDs = useMemo(() => new DataSet(tableDataSet()), []);
@@ -47,12 +48,14 @@ const PurchaseMethodChangeList = ({ history }) => {
     { name: 'applyTime', width: 180 },
     {
       name: 'processLink',
-      renderer: ({ value }) =>
-        value ? (
-          <a href={value} target="_blank" rel="noopener noreferrer">
+      renderer: ({ value }) => {
+        const url = normalizeUrl(value);
+        return url ? (
+          <a href={url} target="_blank" rel="noopener noreferrer">
             {intl.get('hzero.common.button.view').d('查看')}
           </a>
-        ) : null,
+        ) : null;
+      },
     },
     { name: 'currencyCode' },
     { name: 'amount', width: 130, },

@@ -10,6 +10,7 @@ import { parse } from 'querystring';
 import FormPro from '@/components/FormPro';
 import { formDataSet, lineDataSet, intlPrompt } from './initialDs';
 import { openDocumentDetailModal } from '../modals/DocumentDetailModal';
+import { normalizeUrl } from '../utils';
 import styles from './index.less';
 
 const { Panel } = Collapse;
@@ -42,7 +43,10 @@ const Detail = ({ location, history }) => {
   );
 
   const handleProcessLinkClick = useCallback((link: string) => {
-    window.open(link, '_blank');
+    const url = normalizeUrl(link);
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
   }, []);
 
   const columns = useMemo(
@@ -51,7 +55,20 @@ const Detail = ({ location, history }) => {
       { name: 'requestUser', width: 120 },
       { name: 'requestTime', width: 150 },
       { name: 'requestNum', width: 150 },
-      { name: 'dipRequestNum', width: 150 },
+      {
+        name: 'dipRequestNum',
+        width: 150,
+        renderer: ({ value, record }: any) => {
+          const url = normalizeUrl(record.get('dipRequestLink'));
+          return url ? (
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {value}
+            </a>
+          ) : (
+            value
+          );
+        },
+      },
       { name: 'projectCode', width: 150 },
       { name: 'projectName', width: 200 },
       { name: 'executionAmount', width: 130 },

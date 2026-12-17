@@ -56,6 +56,7 @@ const lineDataSet = (fbcNum): DataSetProps => {
       { name: 'requestTime', type: FieldType.dateTime, label: intl.get(`${intlPrompt}.form.requestTime`).d('需求申请时间') },
       { name: 'requestNum', type: FieldType.string, label: intl.get(`${intlPrompt}.table.requestNum`).d('需求单号') },
       { name: 'dipRequestNum', type: FieldType.string, label: intl.get(`${intlPrompt}.form.dipRequestNum`).d('流程单号') },
+      { name: 'dipRequestLink', type: FieldType.string, label: intl.get(`${intlPrompt}.form.dipRequestLink`).d('流程链接') },
       { name: 'projectCode', type: FieldType.string, label: intl.get(`${intlPrompt}.form.projectCode`).d('项目编码') },
       { name: 'projectName', type: FieldType.string, label: intl.get(`${intlPrompt}.form.projectName`).d('项目名称') },
       { name: 'executionAmount', type: FieldType.number, label: intl.get(`${intlPrompt}.form.executionAmount`).d('执行金额（元）') },
