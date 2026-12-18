@@ -13,6 +13,18 @@ export const getCommonDisabledFlag = ({ record, attachType }) =>
     'SSRC.BID_HALL.NEW_EDIT.RFQ_ATTACHMENT_FORM|ssrc_rfx_header|attributeLongtext40',
   ].includes(record.get('attachmentType')?.uniqueKey);
 
+// 仅当附件类型为合同模板时，attributeLongtext9 字段可选择
+export const isContractTemplateAttachmentType = (attachmentType) => {
+  const uniqueKey =
+    attachmentType && typeof attachmentType === 'object'
+      ? attachmentType.uniqueKey
+      : attachmentType;
+  return (
+    uniqueKey ===
+    'SSRC.BID_HALL.NEW_EDIT.RFQ_ATTACHMENT_FORM|ssrc_rfx_header|attributeLongtext12'
+  );
+};
+
 // 采购方\供应商附件
 const attachmentDS = ({
   isNewRfx,

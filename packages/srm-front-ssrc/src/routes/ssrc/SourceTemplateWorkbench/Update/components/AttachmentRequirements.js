@@ -1,5 +1,6 @@
 import React, { useMemo, useContext, useEffect } from 'react';
 import { observer } from 'mobx-react';
+import { runInAction } from 'mobx';
 import { isEmpty, noop } from 'lodash';
 
 import { Alert } from 'choerodon-ui';
@@ -9,6 +10,18 @@ import notification from 'utils/notification';
 
 import Store from '../store/index';
 import Style from '../../index.less';
+
+// 仅当附件类型为合同模板时，attributeLongtext9 字段可选择
+const isContractTemplateAttachmentType = (attachmentType) => {
+  const uniqueKey =
+    attachmentType && typeof attachmentType === 'object'
+      ? attachmentType.uniqueKey
+      : attachmentType;
+  return (
+    uniqueKey ===
+    'SSRC.BID_HALL.NEW_EDIT.RFQ_ATTACHMENT_FORM|ssrc_rfx_header|attributeLongtext12'
+  );
+};
 
 const AttachmentRequirements = (props) => {
   const { setPageLoading = noop, initQuery = noop } = props;
@@ -30,6 +43,10 @@ const AttachmentRequirements = (props) => {
       sourceNode,
       sourceNodeMeaning,
     });
+    // 修改后附件类型不是合同模板时，清空 attributeLongtext9
+    if (!isContractTemplateAttachmentType(value) && record.getField('attributeLongtext9')) {
+      record.set('attributeLongtext9', null);
+    }
   };
 
   // change file management
@@ -174,6 +191,27 @@ const AttachmentRequirements = (props) => {
         {
           code: getCustomizeUnitCode('attachmentRequirements'),
           dataSet: attachRequirementDs,
+          // 个性化处理完成后再包装 attributeLongtext9 的 disabled，保留原有禁用逻辑
+          afterCustomizeDs: (_, dataSet) => {
+            const field = dataSet.getField('attributeLongtext9');
+            if (!field || field.__contractTemplateDisabledPatched) return;
+            const dynamicProps = field.get('dynamicProps') || {};
+            const oldDisabled = dynamicProps.disabled;
+            const oldDisabledProp = field.get('disabled');
+            runInAction(() => {
+              field.set('dynamicProps', {
+                ...dynamicProps,
+                disabled: (ctx) => {
+                  const attachmentType = ctx.record?.get('attachmentType');
+                  // 仅当附件类型为合同模板时才可选择
+                  if (!isContractTemplateAttachmentType(attachmentType)) return true;
+                  if (typeof oldDisabled === 'function') return oldDisabled(ctx);
+                  return oldDisabled ?? oldDisabledProp ?? false;
+                },
+              });
+            });
+            field.__contractTemplateDisabledPatched = true;
+          },
         },
         <Table dataSet={attachRequirementDs} columns={columns} buttons={buttons} />
       )}

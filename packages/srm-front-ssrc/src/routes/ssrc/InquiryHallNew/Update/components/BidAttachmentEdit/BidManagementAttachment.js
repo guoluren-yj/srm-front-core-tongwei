@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { observer } from 'mobx-react';
+import { runInAction } from 'mobx';
 import { isEmpty, noop } from 'lodash';
 import { Table, Lov, Button, Attachment } from 'choerodon-ui/pro';
 
@@ -17,7 +18,7 @@ import {
   cuxSaveBidAttachment,
 } from '@/services/inquiryHallService';
 import OnlyOfficeEditorOnline from '@/routes/ssrc/scux/components/OnlyOfficeEditorOnline';
-import { getCommonDisabledFlag } from './storeDS';
+import { getCommonDisabledFlag, isContractTemplateAttachmentType } from './storeDS';
 import style from './index.less';
 
 const BidManagementAttachment = (props) => {
@@ -93,6 +94,10 @@ const BidManagementAttachment = (props) => {
     const { uniqueKey, sourceNode, sourceNodeMeaning } = value || {};
     const templateId = rfxInfoDS?.current?.get('templateId') || {};
     record.set({ sourceNode, sourceNodeMeaning });
+    // 修改后附件类型不是合同模板时，清空 attributeLongtext9
+    if (!isContractTemplateAttachmentType(value) && record.getField('attributeLongtext9')) {
+      record.set('attributeLongtext9', null);
+    }
     if (!templateId || !uniqueKey) return;
     fetchAttTemplateDataByAttType({
       sourceCategory: 'RFX',
@@ -102,6 +107,9 @@ const BidManagementAttachment = (props) => {
       if (getResponse(res)) {
         const { attachmentType, ...others } = res || {}; // attachmentType 默认更新
         record.set(others);
+        if (!isContractTemplateAttachmentType(uniqueKey) && record.getField('attributeLongtext9')) {
+          record.set('attributeLongtext9', null);
+        }
       }
     });
   };
@@ -341,6 +349,27 @@ const BidManagementAttachment = (props) => {
         code: `SSRC.BID_HALL.NEW_EDIT.ATTACHMENT_REQUIREMENT_TABLE`,
         buttonCode: 'SSRC.BID_HALL.NEW_EDIT.ATTACHMENT_REQUIREMENT_BUTTONS',
         dataSet: bidAttachTableDs,
+        // 个性化处理完成后再包装 attributeLongtext9 的 disabled，保留原有禁用逻辑
+        afterCustomizeDs: (_, dataSet) => {
+          const field = dataSet.getField('attributeLongtext9');
+          if (!field || field.__contractTemplateDisabledPatched) return;
+          const dynamicProps = field.get('dynamicProps') || {};
+          const oldDisabled = dynamicProps.disabled;
+          const oldDisabledProp = field.get('disabled');
+          runInAction(() => {
+            field.set('dynamicProps', {
+              ...dynamicProps,
+              disabled: (ctx) => {
+                const attachmentType = ctx.record?.get('attachmentType');
+                // 仅当附件类型为合同模板时才可选择
+                if (!isContractTemplateAttachmentType(attachmentType)) return true;
+                if (typeof oldDisabled === 'function') return oldDisabled(ctx);
+                return oldDisabled ?? oldDisabledProp ?? false;
+              },
+            });
+          });
+          field.__contractTemplateDisabledPatched = true;
+        },
       },
       <Table
         dataSet={bidAttachTableDs}
