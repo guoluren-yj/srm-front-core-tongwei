@@ -191,11 +191,22 @@ const headerFormDS = ({ pcHeaderId, editable, isMaintain = false, url, _linkFlag
       transformRequest: (value) => value || null,
     },
     {
-      name: 'pcKindCode',
-      type: 'string',
+      name: 'pcKindCodeLov',
+      type: 'object',
       label: intl.get(`spcm.common.model.pcKindCode`).d('协议性质'),
+      lovCode: 'SCUX_SPCM_CONTRACT_KIND_V1',
+      ignore: 'always',
+      textField: 'name',
+      valueField: 'code',
       required: isMaintain,
-      lookupCode: 'SPCM.CONTRACT.KIND',
+    },
+    {
+      name: 'pcKindCode',
+      bind: 'pcKindCodeLov.code',
+    },
+    {
+      name: 'pcKindCodeMeaning',
+      bind: 'pcKindCodeLov.name',
     },
     {
       name: 'pcTypeIdLov',

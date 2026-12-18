@@ -303,16 +303,17 @@ const RfxInfoDS = observer((props) => {
 
   // 协议性质修改回调
   const handleChangePcKindCode = (val) => {
-    if (val === 'NOT_SYS_SUPPLIER' || isNotSysSupplierFlag) {
+    const pcKindCode = val?.get ? val.get('code') : val?.code ?? val;
+    if (pcKindCode === 'NOT_SYS_SUPPLIER' || isNotSysSupplierFlag) {
       setNotSysSupplierFlag(!isNotSysSupplierFlag);
       headerFormDs.current.set('supplierCompanyIdLov', {});
     }
-    if (['ATTACHMENT_FRAMEWORK', 'ATTACHMENT'].includes(val)) {
+    if (['ATTACHMENT_FRAMEWORK', 'ATTACHMENT'].includes(pcKindCode)) {
       headerFormDs.current.set('pcTemplateIdLov', {});
     }
     if (remoteWorkDetail?.event) {
       remoteWorkDetail.event.fireEvent('handleCuxChangePcKindCode', {
-        value: val,
+        value: pcKindCode,
         headerFormDs,
       });
     }
@@ -381,11 +382,12 @@ const RfxInfoDS = observer((props) => {
   // 过滤协议性质
   const handleFilterPcKindCode = (record) => {
     const optionResult = (record) => {
+      const pcKindCode = record.get('value') ?? record.get('code');
       if (pcKindCodes?.length) {
-        return pcKindCodes.includes(record.get('value'));
+        return pcKindCodes.includes(pcKindCode);
       }
       if (
-        record.get('value') === 'NOT_SYS_SUPPLIER' &&
+        pcKindCode === 'NOT_SYS_SUPPLIER' &&
         ['SEARCH_SOURCE_RESULT', 'PURCHASE_NEED', 'PURCHASE_ORDER'].includes(pcSourceCode)
       ) {
         return false;
@@ -394,21 +396,21 @@ const RfxInfoDS = observer((props) => {
       if (_linkFlag) {
         // 来源寻源 ->（一级策略）仅寻源 ->（协议性质）框架
         if (pcSourceCode === 'SEARCH_SOURCE_RESULT' && executionStrategyCode === 'SOURCE') {
-          return ['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(record.get('value'));
+          return ['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(pcKindCode);
         }
         // 来源订单 ->（协议性质）普通+附件
         if (pcSourceCode === 'PURCHASE_ORDER') {
-          return ['NORMAL', 'ATTACHMENT'].includes(record.get('value'));
+          return ['NORMAL', 'ATTACHMENT'].includes(pcKindCode);
         }
         // 来源申请
         if (pcSourceCode === 'PURCHASE_NEED') {
           // （一级策略）仅寻源 ->（协议性质）框架
           if (executionStrategyCode === 'SOURCE') {
-            return ['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(record.get('value'));
+            return ['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(pcKindCode);
           }
           // （一级策略）仅订单 ->（协议性质）除框架
           if (executionStrategyCode === 'ORDER') {
-            return !['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(record.get('value'));
+            return !['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(pcKindCode);
           }
           // （一级策略）寻源&订单/先寻源再订单
           if (['SOURCE_AND_ORDER', 'BEFORE_SOURCE_AFTER_ORDER'].includes(executionStrategyCode)) {
@@ -417,11 +419,11 @@ const RfxInfoDS = observer((props) => {
               ['CONTRACT_FRAMEWORK', 'ALL'].includes(secondLevelStrategyCode) &&
               ['PO', 'NO_ACCESS'].includes(orderSecondLevelStrategyCode)
             ) {
-              return ['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(record.get('value'));
+              return ['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(pcKindCode);
             }
             // （寻源二级策略）非框架协议&&非全部 ->（协议性质）除框架
             if (!['CONTRACT_FRAMEWORK', 'ALL'].includes(secondLevelStrategyCode)) {
-              return !['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(record.get('value'));
+              return !['ATTACHMENT_FRAMEWORK', 'FRAMEWORK_AGREEMENT'].includes(pcKindCode);
             }
           }
         }
@@ -708,14 +710,15 @@ const RfxInfoDS = observer((props) => {
             />
           )}
           <ConstructForm
-            formType="Select"
+            formType="Lov"
             isEdit={isEdit || isCreate}
             disabled={isEdit}
-            name="pcKindCode"
+            name="pcKindCodeLov"
             className={getClassName('pcKindCode')}
             onChange={(val) => handleChangePcKindCode(val)}
             optionsFilter={handleFilterPcKindCode}
             headerProps={props}
+            dataSet={headerFormDs}
           />
           <ConstructForm
             className={getClassName('pcTypeId')}
