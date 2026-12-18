@@ -20,6 +20,7 @@ import {
   supplierQuotaitonAbandanRenderStatus,
 } from '@/utils/renderer';
 import { directionSupplierLifeManagerDetail } from '@/utils/utils';
+import { BID } from '@/utils/globalVariable';
 
 class SupplierTable extends PureComponent {
   // 报价状态
@@ -204,31 +205,40 @@ class SupplierTable extends PureComponent {
         width: 130,
         render: this.renderQuotationStatus,
       },
-      {
-        title: intl
-          .get(`ssrc.supplierQuotation.model.supQuo.depositStatus`)
-          .d('保证金状态'),
-        dataIndex: 'depositStatus',
-        width: 100,
-        render: (value, record) => {
-          return record.depositStatusMeaning ?? '-';
-        },
-      },
-      {
-        title: intl
-          .get(`ssrc.supplierQuotation.model.supQuo.clarifyReadRatio`)
-          .d('澄清答疑'),
-        dataIndex: 'clarifyReadRatio',
-        width: 100,
-        render: (value, record) => {
-          const clarifyReadRatio = record?.clarifyReadRatio;
-          if (clarifyReadRatio === null || clarifyReadRatio === undefined || clarifyReadRatio === '') {
-            return '-';
+      // 通威二开 - 保证金状态、澄清答疑仅招标监控台展示，询价监控台不展示
+      sourceKey === BID
+        ? {
+            title: intl
+              .get(`ssrc.supplierQuotation.model.supQuo.depositStatus`)
+              .d('保证金状态'),
+            dataIndex: 'depositStatus',
+            width: 100,
+            render: (value, record) => {
+              return record.depositStatusMeaning ?? '-';
+            },
           }
-          // 点击跳转到该供应商的澄清答疑页面
-          return <a onClick={() => this.handleClarifyAnswer(rfxHeaderId)}>{clarifyReadRatio}</a>;
-        },
-      },
+        : null,
+      sourceKey === BID
+        ? {
+            title: intl
+              .get(`ssrc.supplierQuotation.model.supQuo.clarifyReadRatio`)
+              .d('澄清答疑'),
+            dataIndex: 'clarifyReadRatio',
+            width: 100,
+            render: (value, record) => {
+              const clarifyReadRatio = record?.clarifyReadRatio;
+              if (
+                clarifyReadRatio === null ||
+                clarifyReadRatio === undefined ||
+                clarifyReadRatio === ''
+              ) {
+                return '-';
+              }
+              // 点击跳转到该供应商的澄清答疑页面
+              return <a onClick={() => this.handleClarifyAnswer(rfxHeaderId)}>{clarifyReadRatio}</a>;
+            },
+          }
+        : null,
 
       {
         title: intl
