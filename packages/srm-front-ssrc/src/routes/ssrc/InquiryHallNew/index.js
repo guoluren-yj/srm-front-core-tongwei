@@ -4847,7 +4847,7 @@ class InquiryHall extends React.Component {
       return afterValidate();
     }
     // 校验结果弹框（WARNING 二次确认 / ERROR 提示）
-    validatorConfirmModal({
+    const validateCallBackRes = validatorConfirmModal({
       response: res,
       validatorType: 'highestValidatorType',
       validatorArrName: 'validateResults',
@@ -4858,12 +4858,17 @@ class InquiryHall extends React.Component {
         await afterValidate();
       }, 1200),
     });
-    // 校验不通过（ERROR 或后端返回 returnDetail），阻断弹窗关闭
-    if (res?.returnDetail || (res.highestValidatorType && res.highestValidatorType !== 'WARNING')) {
+    // 代表有错误内容，阻断弹窗关闭
+    if (validateCallBackRes?.returnDetail) {
       return false;
     }
-    // WARNING：等待确认框回调继续
-    return undefined;
+    if (!validateCallBackRes?.returnDetail) {
+      // 校验不通过， 后端返回returnDetail对象
+      if (res.secondaryUomInconsistentFlag === 1) {
+        applyToNotification(res.secondaryUomInconsistentMes);
+      }
+      await afterValidate();
+    }
   }
 
   // 通威二开 - 新建战略采购单：选择寻源模板
