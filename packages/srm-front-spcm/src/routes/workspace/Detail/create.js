@@ -242,10 +242,24 @@ export default class Create extends PureComponent {
         purchaseNeedDTOs,
       },
       () => {
+        // 协议性质：优先保留提取结果（compare/header、thirdPartyInfo 等）里的 pcKindCode，
+        // 但必须在可选范围 pcKindCodes 内；否则沿用 initContractInfo.pcKindCode（唯一选项场景），
+        // 都没有则不传，避免 otherInitInfo.pcKindCode 的空串覆盖提取值，导致 pcKindCodeLov.code 为空、保存时 pcKindCode 丢失
+        const extractedPcKindCode = data.pcKindCode;
+        const pcKindCodes = otherInitInfo.pcKindCodes;
+        const keepExtractedPcKindCode =
+          extractedPcKindCode &&
+          (!pcKindCodes?.length || pcKindCodes.includes(extractedPcKindCode));
+        const pcKindCode = keepExtractedPcKindCode
+          ? extractedPcKindCode
+          : otherInitInfo.pcKindCode || undefined;
         // ds创建数据，放在form表单渲染后，避免个性化字段默认值失效
         this.headerFormDs.create({
           ...data,
           ...otherInitInfo,
+          pcKindCode,
+          // 未采用提取的协议性质时同步清掉它的含义，避免 pcKindCodeLov.name 有值而 code 为空（看起来有值实际没值）
+          pcKindCodeMeaning: keepExtractedPcKindCode ? data.pcKindCodeMeaning : undefined,
           pcSourceCode,
           pcSourceCodeMeaning,
         });
