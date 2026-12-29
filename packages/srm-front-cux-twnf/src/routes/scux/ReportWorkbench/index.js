@@ -12,7 +12,7 @@ import { fetchTabs } from './server.js';
 
 const organizationId = getCurrentOrganizationId();
 
-const ReportWorkbench = () => {
+const ReportWorkbench = ({ history }) => {
   const [tabList, setTabList] = useState([]);
 
   const [currentActiveKey, setCurrentActiveKey] = useState();
@@ -39,7 +39,7 @@ const ReportWorkbench = () => {
       >
         {tabList.map((item) => (
           <Tabs.TabPane tab={item.headerName} key={item.headerNum}>
-            <List {...item} organizationId={organizationId} />
+            <List {...item} organizationId={organizationId} history={history} />
           </Tabs.TabPane>
         ))}
       </Tabs>

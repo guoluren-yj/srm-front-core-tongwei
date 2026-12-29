@@ -16,7 +16,45 @@ import ExcelExportPro from './ExcelExportPro';
 
 import { openCategoryDetail, openSupplierDetail } from './DetailModals';
 
-const List = ({ headerNum, headerName, organizationId, autoQuery, queryFieldsLimit, exportFlag }) => {
+// 报表列名 -> 链接字段配置
+const LINK_COLUMN_CONFIG = [
+  { linkField: 'sourceProjLink', labels: ['招标编号'], external: false },
+  { linkField: 'prHeaderLink', labels: ['需求单号'], external: false },
+  { linkField: 'extSystLink', labels: ['立项单号'], external: true },
+  { linkField: 'pcHeaderLink', labels: ['合同号'], external: false },
+];
+
+// 外部链接兼容不带协议的情况（如 www.xxx.com），避免被当作相对路径
+const normalizeExternalUrl = (link) => {
+  const url = (link || '').trim();
+  if (!url) return '';
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+};
+
+// 内部链接若是完整地址，只取路径部分做前端路由跳转
+const getInternalPath = (link) => {
+  const url = (link || '').trim();
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url)) {
+    try {
+      const parsed = new URL(url);
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch (e) {
+      return url;
+    }
+  }
+  return url;
+};
+
+const List = ({
+  headerNum,
+  headerName,
+  organizationId,
+  autoQuery,
+  queryFieldsLimit,
+  exportFlag,
+  history,
+}) => {
   const [Ds, setDs] = useState(null);
 
   const [columns, setColumns] = useState([]);
@@ -40,21 +78,79 @@ const List = ({ headerNum, headerName, organizationId, autoQuery, queryFieldsLim
   };
 
   const getSetDataList = ({ filedDisplayList, filedQueryList }) => {
-    const fields = filedDisplayList.map(({ fieldNum, fieldName, fieldLength }) => ({
-      name: fieldNum,
-      label: fieldName,
-      type: 'string',
-      width: Number(fieldLength || 100),
-      ...(headerName === '供应商合作明细表' && fieldNum === 'categoryCode' ? {
-        renderer: ({ value, record }) => (
-          <a onClick={() => openCategoryDetail(organizationId, value, record.get('comparePeriod'))}>{value}</a>
-        ),
-      } : headerName === '供应商合作明细表' && fieldNum === 'supplierCode' ? {
-        renderer: ({ value, record }) => (
-          <a onClick={() => openSupplierDetail(organizationId, value, record.get('comparePeriod'), record.get('compareDimension'))}>{value}</a>
-        ),
-      } : {}),
-    }));
+    const fields = filedDisplayList.map(({ fieldNum, fieldName, fieldLength }) => {
+      const linkConfig =
+        headerName === '项目明细报表'
+          ? LINK_COLUMN_CONFIG.find(({ labels }) =>
+              labels.includes((fieldName || '').trim())
+            )
+          : null;
+      let linkProps = {};
+      if (linkConfig) {
+        const { linkField, external } = linkConfig;
+        linkProps = {
+          renderer: ({ value, record }) => {
+            let link;
+            try {
+              link = record?.get?.(linkField) ?? record?.data?.[linkField];
+            } catch (e) {
+              link = undefined;
+            }
+            // 没有链接数据时不展示跳转，直接展示原值
+            if (!value || !link || typeof link !== 'string' || !link.trim()) return value;
+            if (external) {
+              const url = normalizeExternalUrl(link);
+              if (!url) return value;
+              return (
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {value}
+                </a>
+              );
+            }
+            return (
+              <a
+                onClick={(e) => {
+                  e.preventDefault();
+                  const path = getInternalPath(link);
+                  if (!path) return;
+                  try {
+                    if (history) {
+                      history.push(path);
+                    } else {
+                      window.location.href = path;
+                    }
+                  } catch (err) {
+                    // 跳转失败时不影响报表展示
+                  }
+                }}
+              >
+                {value}
+              </a>
+            );
+          },
+        };
+      }
+      return {
+        name: fieldNum,
+        label: fieldName,
+        type: 'string',
+        width: Number(fieldLength || 100),
+        ...linkProps,
+        ...(headerName === '供应商合作明细表' && fieldNum === 'categoryCode' ? {
+          renderer: ({ value, record }) => (
+            <a onClick={() => openCategoryDetail(organizationId, value, record.get('comparePeriod'))}>{value}</a>
+          ),
+        } : headerName === '供应商合作明细表' && fieldNum === 'supplierCode' ? {
+          renderer: ({ value, record }) => (
+            <a onClick={() => openSupplierDetail(organizationId, value, record.get('comparePeriod'), record.get('compareDimension'))}>{value}</a>
+          ),
+        } : {}),
+      };
+    });
 
     const queryFields = filedQueryList.map(
       ({ fieldNum, fieldName, fieldType, lovView, selectCode, selectMoreFlag, lovField }) => {
@@ -97,7 +193,12 @@ const List = ({ headerNum, headerName, organizationId, autoQuery, queryFieldsLim
     const dataSet = {
       autoQuery: ['1', 1].includes(autoQuery),
       selection: false,
-      fields,
+      fields: [
+        ...fields,
+        ...(headerName === '项目明细报表'
+          ? LINK_COLUMN_CONFIG.map(({ linkField }) => ({ name: linkField, type: 'string' }))
+          : []),
+      ],
       queryFields,
       transport: {
         read: () => {
