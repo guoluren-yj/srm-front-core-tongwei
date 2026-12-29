@@ -270,7 +270,7 @@ export default new Expose({
         const flag = selected.some(record => !['E-COMMERCE', 'CATALOGUE'].includes(record.get('prSourcePlatform')) && +record.get('attributeVarchar12') !== 1);
         if(flag) {
           notification.warning({
-            message: intl.get('sprm.common.twnf.message.beforeCreateCheck.createTip').d('即采即用才能新建采购订单！'),
+            message: intl.get('sprm.common.twnf.message.beforeCreateCheck.createTip').d('先买后报为是才可创建采购订单！'),
           });
           return false;
         }

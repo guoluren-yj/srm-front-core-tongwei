@@ -26,6 +26,21 @@ const externalProcessUserName = intl
   .get('hzero.common.view.external.processUserName')
   .d('外部人员');
 
+// 二开扩展明细（分配合规策略、分配说明等），兼容对象和 JSON 字符串两种返回
+const getCuxDetailLog = (ele) => {
+  const { cuxDetailLog } = ele || {};
+  if (!cuxDetailLog) return {};
+  if (typeof cuxDetailLog === 'string') {
+    try {
+      const parsed = JSON.parse(cuxDetailLog);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  return typeof cuxDetailLog === 'object' ? cuxDetailLog : {};
+};
+
 const Index = ({ prHeaderId, handleCuxOperation, handleRenderCuxOperation, modal }) => {
   const lineDs = useMemo(() => new DataSet(line(prHeaderId)), []);
   const [classifiedData, setClassified] = useState([]);
@@ -775,6 +790,7 @@ const Index = ({ prHeaderId, handleCuxOperation, handleRenderCuxOperation, modal
                           ].includes(ele.processTypeCode) &&
                             ele.length > 1)
                         ) {
+                          const cuxDetail = getCuxDetailLog(ele);
                           return (
                             <div className="date">
                               <span className="status gray">
@@ -810,6 +826,21 @@ const Index = ({ prHeaderId, handleCuxOperation, handleRenderCuxOperation, modal
                                       multiExecutorName: ele.multiExecutorName,
                                     })
                                     .d(`分配给${ele.multiExecutorName}`)}
+                                </span>
+                              )}
+                              {ele.processTypeCode === 'ASSIGNED' &&
+                                cuxDetail?.secondLevelStrategyCodeMeaning && (
+                                  <span className="status gray">
+                                    {cuxDetail.secondLevelStrategyCodeMeaning}
+                                  </span>
+                                )}
+                              {ele.processTypeCode === 'ASSIGNED' && cuxDetail?.assignRemark && (
+                                <span className="status gray">
+                                  {intl
+                                    .get('sprm.common.model.assignText', {
+                                      text: cuxDetail.assignRemark,
+                                    })
+                                    .d(`,分配说明：${cuxDetail.assignRemark}`)}
                                 </span>
                               )}
                             </div>
