@@ -13,16 +13,16 @@ export default new Expose({
           ...headDsProps,
           events: {
             ...headDsProps?.events,
-            update: async (props) => {
-              const oldUpdate = headDsProps?.events?.update;
-              if (oldUpdate) {
-                oldUpdate(props);
-              }
-              const { record, name, value } = props || {};
-              if (name === 'supplierCompanyIdLov') {
-                record.set('attributeVarchar17', value.attributeVarchar17);
-              }
-            }
+            // update: async (props) => {
+            //   const oldUpdate = headDsProps?.events?.update;
+            //   if (oldUpdate) {
+            //     oldUpdate(props);
+            //   }
+            //   const { record, name, value } = props || {};
+            //   if (name === 'supplierCompanyIdLov') {
+            //     record.set('attributeVarchar17', value.attributeVarchar17);
+            //   }
+            // }
           }
         }
       }
