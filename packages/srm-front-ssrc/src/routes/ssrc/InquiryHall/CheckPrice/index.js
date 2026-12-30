@@ -6305,7 +6305,8 @@ class CheckPrice extends Component {
     const submitButtonDisabled =
       (roundHeaderStatus === 'ROUND_CHECKING' &&
         new Date(roundQuotationEndDate) > currentDateTimeValue) ||
-      activeKey === 'attachmentList';
+      activeKey === 'attachmentList' ||
+      activeKey === 'attachmentTable';
     // 竞价大厅-竞价单标识
     const newBiddingFlag = sourceCategory === 'RFA' && (biddingFlag === 1 || biddingFlag === '1');
 
