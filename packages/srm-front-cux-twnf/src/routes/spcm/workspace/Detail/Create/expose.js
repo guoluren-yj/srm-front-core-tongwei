@@ -5,29 +5,29 @@ import { isNil } from 'lodash';
 
 export default new Expose({
   process: {
-    SPCM_WORKSPACE_DETAIL_CREATE_HEADER_DS: (headDsProps, otherProps) => {
-      const { pcSourceCode } = otherProps || {};
-      if (['SEARCH_SOURCE_RESULT', 'MANUALLY'].includes(pcSourceCode)) {
-        // 增加 供应商修改查询供应商实名认证状态
-        return {
-          ...headDsProps,
-          events: {
-            ...headDsProps?.events,
-            // update: async (props) => {
-            //   const oldUpdate = headDsProps?.events?.update;
-            //   if (oldUpdate) {
-            //     oldUpdate(props);
-            //   }
-            //   const { record, name, value } = props || {};
-            //   if (name === 'supplierCompanyIdLov') {
-            //     record.set('attributeVarchar17', value.attributeVarchar17);
-            //   }
-            // }
-          }
-        }
-      }
-      return headDsProps;
-    }
+    // SPCM_WORKSPACE_DETAIL_CREATE_HEADER_DS: (headDsProps, otherProps) => {
+    //   const { pcSourceCode } = otherProps || {};
+    //   if (['SEARCH_SOURCE_RESULT', 'MANUALLY'].includes(pcSourceCode)) {
+    //     // 增加 供应商修改查询供应商实名认证状态
+    //     return {
+    //       ...headDsProps,
+    //       events: {
+    //         ...headDsProps?.events,
+    //         update: async (props) => {
+    //           const oldUpdate = headDsProps?.events?.update;
+    //           if (oldUpdate) {
+    //             oldUpdate(props);
+    //           }
+    //           const { record, name, value } = props || {};
+    //           if (name === 'supplierCompanyIdLov') {
+    //             record.set('attributeVarchar17', value.attributeVarchar17);
+    //           }
+    //         }
+    //       }
+    //     }
+    //   }
+    //   return headDsProps;
+    // }
   },
   events: {
     afterInitHeaderData: async (eventProps) => {
